@@ -157,3 +157,41 @@ Reviewfunnene ble innarbeidet i spinen, inkludert immutable `ComparisonResult`/`
 - Det finnes ikke applikasjonskode ennå, så ingen applikasjons- eller beregningstester ble kjørt. Dette var arkitektur- og dokumentkontroll.
 
 ---
+
+### Dato: 22.11.2026 (BMAD Epics and Stories)
+
+**KI-verktøy:** GitHub Copilot i VS Code med BMAD Create Epics and Stories
+
+**Hva prøvde jeg å gjøre?**
+Avslutte planleggingen for VoyageAI V1 ved å avklare PRD-ordlyden, bryte PRD og Architecture Spine ned til en godkjent epic og testbare stories, og gjennomføre BMAD Step 4-validering før Sprint Planning.
+
+**Viktige promptutdrag:**
+> «Før vi går videre til BMAD Epics and Stories, må vi avklare de to åpne PRD-punktene: foreldet draft-status i §0 og FR-6-formuleringen om KI-anbefaling versus deterministisk anbefalingslogikk.»
+>
+> «Bruk den godkjente PRD-en, ARCHITECTURE-SPINE.md og relevante BMAD-instruksjoner som grunnlag. [...] Ikke endre filer ennå.»
+>
+> «Jeg godkjenner de foreslåtte, målrettede endringene i Story 1.1–1.4.»
+
+**Hva foreslo KI?**
+KI forklarte at PRD-frontmatter og beslutningshistorikk sa `approved`, mens §0 fortsatt kalte dokumentet et utkast. KI pekte på at FR-6 la scenarioanbefalingen til AI i åpningssetningen, selv om beregningsregelen er deterministisk og Architecture Spine sier at KI bare forklarer. KI foreslo én brukerverdiorientert epic og fire stories: prøve-/forsinkelsesflyt, scenario-sammenligning, deterministisk anbefaling og fallback, og valgfri live KI-forklaring.
+
+**Hva valgte jeg å gjøre?**
+Jeg godkjente §0-setningen «This PRD was approved on 2026-11-19.» og presiserte at deterministisk policy velger scenarioet, mens KI forklarer det valgte resultatet. Jeg valgte BMAD Coaching path, godkjente PRD, Architecture Spine, kostmodell og kanonisk mock som kilder (Product Brief kun som bakgrunn; ingen UX-kontrakt fantes), og godkjente én epic med fire stories.
+
+Jeg godkjente stories individuelt, blant annet presiseringen i Story 1.2 om at 5:59/6:00/6:01 er forsinkelsesverdier og hvilke ETA-er/ventetider de gir. Etter sluttkontroll godkjente jeg presiseringer om FR-referanser, reproducerbart lokalt oppsett, domain-eierskap av prøvevoyagen, resultatkontrakt og presisjon, miljøvariabel for KI-nøkkel, KI-begrensninger og en fjerning av fremoverhenvisning i Story 1.1. Én epic og fire stories ble beholdt.
+
+**Hvordan sjekket jeg det?**
+- Oppdaterte PRD §0, FR-6 og den tilhørende SM-1-formuleringen i tråd med allerede godkjente beslutninger; ingen beregningsregler, scenarioverdier eller V1-scope ble endret.
+- Kontrollerte at FR-1–FR-8, fire avledede kvalitetskrav og Architecture Spine-krav er sporbart dekket av storyene, med eksplisitte FR-referanser per story.
+- Gjennomførte BMAD Step 4-kontroll av akseptansekriterier, avhengigheter og epicscope. Fjernet én fremoverhenvisning fra Story 1.1; ingen fremtidig story er nødvendig for å fullføre en tidligere story.
+- `git diff --check` passerte for `epics.md` og `prd.md`. Dette var dokument-/kravvalidering; ingen applikasjonstester ble kjørt fordi appen ikke er implementert.
+- BMAD E&S er fullført. Sprint Planning er ikke startet. Ingen commit eller push er gjort.
+
+**Åpne begrensninger:**
+- Produktbehovet er fortsatt uvalidert; ingen ekstern brukerundersøkelse inngår i V1.
+- Oppførsel etter siste oppførte kaivindu er utenfor gjeldende 0–720-minutters område.
+- AI-provider, modell, SDK og konkrete timeout-verdier velges først ved implementering av adapteren.
+- `pyproject.toml`, `.python-version` og `uv.lock`, applikasjonskode og applikasjonstester gjenstår.
+- Den separate stack-review-agenten feilet tidligere med 401; versjoner og kompatibilitet var kontrollert i den eksisterende stack-/operations-reviewen. Ingen applikasjonstest eller egen `review-final-stack.md` foreligger.
+
+---

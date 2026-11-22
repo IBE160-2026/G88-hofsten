@@ -3,13 +3,14 @@ title: "PRD: VoyageAI"
 status: approved
 created: 2026-11-18
 updated: 2026-11-19
+updated: 2026-11-22
 ---
 
 # PRD: VoyageAI
 
 ## 0. Document Purpose
 
-This draft defines the product behavior and V1 boundaries for VoyageAI, a web-based student prototype for comparing responses to a delay during a voyage. It is based primarily on the approved [Product Brief](../../../../product-brief.md); the [simulated cost-model specification](../../../implementation-artifacts/spec-voyageai-cost-model.md) is the calculation reference for the sample voyage. The existing Product Brief addendum remains unchanged and is background context, not a source for additional V1 features. This PRD is a draft for review; it is not approved or final.
+This PRD defines the product behavior and V1 boundaries for VoyageAI, a web-based student prototype for comparing responses to a delay during a voyage. It is based primarily on the approved [Product Brief](../../../../product-brief.md); the [simulated cost-model specification](../../../implementation-artifacts/spec-voyageai-cost-model.md) is the calculation reference for the sample voyage. The existing Product Brief addendum remains unchanged and is background context, not a source for additional V1 features. This PRD was approved on 2026-11-19.
 
 ## 1. Vision
 
@@ -165,17 +166,17 @@ Fuel check: A–B fuel is respectively `12 × 60/24 = 30`, `12 × (12.5/10)^3 ×
 
 #### FR-6: Recommend and explain a scenario
 
-When a live AI response is available, the AI recommends which of the three scenarios appears most suitable based on the simulated results and explains why. This is decision support, not an operational decision or instruction.
+The deterministic recommendation policy selects which of the three scenarios appears most suitable based on the simulated results, according to the rules below. When a live AI response is available, the AI explains why the policy-selected scenario fits those results and trade-offs. This is decision support, not an operational decision or instruction.
 
 **Consequences (testable):**
 - Use the current-delay `Keep 10 knots` scenario's unrounded ETA at C as the reference.
 - A scenario is eligible for recommendation only if its unrounded ETA at C is the same as or earlier than the reference ETA.
-- Recommend the eligible scenario with the lowest unrounded simulated fuel cost. Compare costs before display rounding.
-- If eligible scenarios have equal unrounded cost, recommend the one with the earliest unrounded ETA at C.
-- The explanation names one of the three scenarios and states which displayed ETA, berth-wait, and simulated fuel-cost results support the suggestion and what trade-off those results show.
+- The policy selects the eligible scenario with the lowest unrounded simulated fuel cost. Compare costs before display rounding.
+- If eligible scenarios have equal unrounded cost, the policy selects the one with the earliest unrounded ETA at C.
+- The explanation names the policy-selected scenario and states which displayed ETA, berth-wait, and simulated fuel-cost results support the recommendation and what trade-off those results show.
 - The explanation always covers both arrival-time and simulated-fuel-cost trade-offs, including when a more expensive eligible scenario arrives earlier.
 - The explanation states relevant limitations: the figures are simulated, and charter-party terms, laytime/demurrage, emissions, and other unmodelled considerations are not assessed because the prototype has no such data.
-- The explanation presents the suggestion as decision support; the planner remains responsible for choosing an option.
+- The explanation presents the policy-selected scenario as decision support; the planner remains responsible for choosing an option.
 - The AI does not introduce numerical values that were not calculated by the product.
 - Qualitative operational considerations are presented as factors to check, not as assessed or calculated risks.
 
@@ -248,7 +249,7 @@ VoyageAI supports comparison but does not execute, transmit, or make the planner
 ## 7. Success Metrics
 
 **Primary**
-- **SM-1: Interactive sample flow and recommendation.** A user can open the single A–B–C sample, enter or change the departure delay at A, and see all three scenario results and the applicable explanation update for the current value. At representative delays of 0, 6, and 12 hours, both the live AI recommendation and the rule-based fallback (when used) match the eligibility, unrounded-cost, and tie-break rules in FR-6. When no live AI response is available, at 12 hours the predefined mock is shown; at other valid values a clearly labelled rule-based explanation is shown. Validates FR-1–FR-7.
+- **SM-1: Interactive sample flow and recommendation.** A user can open the single A–B–C sample, enter or change the departure delay at A, and see all three scenario results and the applicable explanation update for the current value. At representative delays of 0, 6, and 12 hours, the policy-selected scenario shown in the live AI explanation and the rule-based fallback (when used) match the eligibility, unrounded-cost, and tie-break rules in FR-6. When no live AI response is available, at 12 hours the predefined mock is shown; at other valid values a clearly labelled rule-based explanation is shown. Validates FR-1–FR-7.
 - **SM-2: Correct and repeatable calculations.** A hand check confirms the unchanged 12-hour baseline in FR-5 and the complete 6-hour ETA, waiting, fuel, and cost oracle in FR-5. The 0–12-hour boundary cases in FR-3 and repeated edits produce results from original inputs, without cumulative shifts. Validates FR-2–FR-5.
 
 **Secondary**
