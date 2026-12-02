@@ -195,3 +195,26 @@ Jeg godkjente stories individuelt, blant annet presiseringen i Story 1.2 om at 5
 - Den separate stack-review-agenten feilet tidligere med 401; versjoner og kompatibilitet var kontrollert i den eksisterende stack-/operations-reviewen. Ingen applikasjonstest eller egen `review-final-stack.md` foreligger.
 
 ---
+
+### Dato: 02.12.2026 (BMAD Sprint Planning readiness)
+
+**KI-verktøy:** GitHub Copilot i VS Code med BMAD Sprint Planning
+
+**Hva prøvde jeg å gjøre?**
+Starte Sprint Planning stegvis, kontrollere implementation readiness mot godkjente VoyageAI-dokumenter og IBE160-krav, og unngå implementering eller scaffold før planleggingen er kvalitetssikret.
+
+**Viktige promptutdrag:**
+> «Les relevante prosjektinstruksjoner, inkludert CLAUDE.md, course-guidance, godkjente planleggingsdokumenter og relevante logger.»
+>
+> «Ikke start implementering eller opprett scaffold ennå. Vi skal først gjennomføre og kvalitetssikre Sprint Planning.»
+
+**Hva foreslo KI?**
+BMAD-readiness-gaten vurderte planen som **PASS**. Dry-run og generering fant én epic og fire stories; de samme to generelle Epic-overskriftene ga parservarsler, men ingen stories ble utelatt.
+
+**Hva valgte jeg å gjøre?**
+Brukeren godkjente å akseptere de to parservarslene uten å endre `epics.md`. Sprint-status ble generert fra den godkjente epic-filen. Konfigurasjonsmerknaden om at `project_knowledge` peker til en ikke-eksisterende `docs/`-mappe ble dokumentert uten å endre konfigurasjonen. Implementering og scaffold ble ikke startet.
+
+**Hvordan sjekket jeg det?**
+Kontrollerte lokal BMAD-konfigurasjon (6.12.0), kjørte den foreskrevne customization-resolveren og gjennomgikk readiness-referansen, PRD, Architecture Spine, Epic, brief, kostmodell, mock, logger og sensorveiledningen. `sprint-status.yaml` inneholder Epic 1 og storyene 1.1–1.4 i rekkefølge; epic og stories har `backlog`, retrospektiven `optional`. Stories er uavhengige, og trackingformatet har ikke et felt for avhengigheter. `sprint_plan.py validate` returnerte `valid: true`, uten problemer eller eldre statusverdier. `project_key` ble satt til standardverdien `NOKEY`; `project_knowledge`-stien `docs/` mangler. Tidligere arbeidskopiendringer ble stående urørt.
+
+---

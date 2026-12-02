@@ -26,7 +26,7 @@ Fullføre BMAD Epics and Stories for VoyageAI V1 etter architecture-spinen, avkl
 - Brukerbehovet er fortsatt basert på desk research og ikke validert; V1 inkluderer ikke ekstern validering.
 - Atferd ved eller etter siste oppførte kaivindu må avklares dersom forsinkelsesintervallet eller vindusdata senere utvides.
 
-## 2026-12-02 kl. 14:55 — Victoria Hofsten
+## 2026-12-02 kl. 15:05 — Victoria Hofsten
 
 ### Oppgave
 Starte BMAD Sprint Planning for VoyageAI V1 med implementation-readiness-sjekk, samtidig som vi arbeider stegvis og ikke starter implementering eller scaffold.
@@ -42,7 +42,10 @@ Starte BMAD Sprint Planning for VoyageAI V1 med implementation-readiness-sjekk, 
 - Readiness-gaten er **PASS**: godkjent PRD og Architecture Spine dekker storyenes nødvendige beslutninger, alle åtte FR-er er sporbart dekket, og de fire storyene har testbare kriterier uten fremoveravhengigheter. Provider/modell/timeout er uttrykkelig utsatt til adapter-implementering; uvaliderte brukerbehov og siste-kaivindu-tilfellet ligger utenfor gjeldende scope.
 - Leste sensorveiledningen og refleksjonsmalen. Prosessporbarhet, prompts, iterasjoner og kvalitetssikring må fortsette å dokumenteres. Ingen egen UX-kontrakt finnes, men det er ikke en readiness-blokkering siden PRD/Epic fastsetter de nødvendige UI-funksjonene; visuell utforming gjenstår som arbeid i build-fasen.
 - `project_knowledge` er konfigurert til `docs/`, men denne mappen finnes ikke. De relevante prosjektkildene er likevel kontrollert i `.docs/` og `course-guidance/`.
-- `sprint_plan.py generate --dry-run` fant én epic og fire stories, men varslet om de generelle overskriftene `# VoyageAI - Epic Breakdown` og `## Epic List`. Brukerens godkjenning trengs for å akseptere disse varslene eller endre kildefilen. Ingen `sprint-status.yaml` ble generert; ingen implementering eller scaffold ble startet.
+- Brukeren godkjente å akseptere parservarslene for `# VoyageAI - Epic Breakdown` og `## Epic List` uten å endre `.docs/planning-artifacts/epics.md`.
+- Opprettet `.docs/implementation-artifacts/sprint-status.yaml` fra én epic: Epic 1 og stories 1.1, 1.2, 1.3 og 1.4 står i riktig rekkefølge med status `backlog`; retrospective står som `optional`. Ingen story er løftet til `ready-for-dev` fordi storyfiler ikke finnes ennå.
+- Kontrollerte avhengigheter mot Epic-gjennomgangen: ingen story har fremoveravhengigheter. Statusformatet har ikke eget avhengighetsfelt. BMAD `validate` returnerte `valid: true`, `problems: []` og ingen legacy-mappinger. Prosjektmetadata viser `project_key: NOKEY` og `story_location: .docs/implementation-artifacts`.
+- Konfigurasjonen setter `project_knowledge` til `{project-root}/docs`, men `docs/` finnes ikke. Dette ble ført som et oppfølgingspunkt; ingen konfigurasjon ble endret. Ingen implementering eller scaffold ble startet, og ingen planleggingskilder ble endret.
 
 ### Åpne punkter
-- Avvente brukerens godkjenning av hvordan de to parservarslene i Epic-filen skal håndteres før sprint-status genereres.
+- Avklare om `project_knowledge` skal peke til eksisterende dokumentasjon eller om `docs/` skal opprettes.
