@@ -23,6 +23,7 @@ Forberede BMAD Story 1.1, «Open sample voyage and set departure delay», med in
 - Brukeren godkjente specen og valgte BMAD «Godkjenn og stopp». Sett spec til `ready-for-dev` og sprint-status `1-1-open-sample-voyage-and-set-departure-delay: ready-for-dev`; `epic-1` forblir `backlog`. Oppdaterte spec, Epic Context og sprint-status ble kontrollert i staged diff og committet alene som `d3e82d888fddf5d5a250583927cfdd3eecaa70fb` (`docs: approve VoyageAI story 1.1 spec`).
 - Pushet de tre lokale commitsene fra `origin/main` til GitHub. `git ls-remote origin refs/heads/main` bekreftet samme SHA `d3e82d888fddf5d5a250583927cfdd3eecaa70fb`. Eksisterende endringer i PRD-/kostmodellogger, `CLAUDE.md` og andre lokale filer ble ikke staged eller committet.
 - Statuskontroller for spec/sprint-status og frosset intent bestod; whitespacekontroll av staged diff var ren. Ingen programmering, runtime-/dependency-installasjon eller tester ble startet.
+- Før økten ble avsluttet, kontrollerte og oppdaterte jeg `KI-logg.md` med dagens BMAD-prompter, arbeidsflyter, brukerbeslutninger, spec-review/revisjoner, validering, godkjenning, commit/push og uavklarte forutsetninger. Oppføringen er avgrenset og samsvarer med denne sesjonsloggen; ingen planlagt implementering er fremstilt som utført.
 
 ### Åpne punkter
 - Clone-basert BMAD/Git-isolering er ikke godkjent; avklar enkleste kompatible review-strategi før implementering. Ikke opprett clone/worktree/branch uten godkjenning.

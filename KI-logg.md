@@ -218,3 +218,34 @@ Brukeren godkjente å akseptere de to parservarslene uten å endre `epics.md`. S
 Kontrollerte lokal BMAD-konfigurasjon (6.12.0), kjørte den foreskrevne customization-resolveren og gjennomgikk readiness-referansen, PRD, Architecture Spine, Epic, brief, kostmodell, mock, logger og sensorveiledningen. `sprint-status.yaml` inneholder Epic 1 og storyene 1.1–1.4 i rekkefølge; epic og stories har `backlog`, retrospektiven `optional`. Stories er uavhengige, og trackingformatet har ikke et felt for avhengigheter. `sprint_plan.py validate` returnerte `valid: true`, uten problemer eller eldre statusverdier. `project_key` ble satt til standardverdien `NOKEY`; `project_knowledge`-stien `docs/` mangler. Tidligere arbeidskopiendringer ble stående urørt.
 
 ---
+
+### Dato: 03.12.2026 (BMAD Build Story 1.1)
+
+**KI-verktøy:** GitHub Copilot i VS Code med BMAD 6.12.0 `bmad-build` og uavhengig review-subagent
+
+**Hva prøvde jeg å gjøre?**
+Forberede og få godkjent Story 1.1 («Open sample voyage and set departure delay») etter installert BMAD-prosess, uten å starte programmering. Etter godkjenning skulle spec, sprint-status og dokumentasjon lagres avgrenset og pushes.
+
+**Viktige promptutdrag:**
+> «Bruk installert bmad-build til å forberede Story 1.1: “Open sample voyage and set departure delay”. Følg BMAD 6.12.0 sin innebygde arbeidsflyt».
+>
+> «Review spec. Presenter hele Story 1.1-specen for gjennomgang.»
+>
+> «Jeg godkjenner at de fire identifiserte funnene utbedres gjennom BMAD 6.12.0 sin innebygde prosess for revidering av spec.»
+>
+> «Ved første åpning skal dashboardet vise 0 minutters forsinkelse og den opprinnelige avgangstiden.»
+>
+> «Jeg godkjenner den reviderte Story 1.1-specen. Jeg velger BMADs innebygde alternativ “Godkjenn og stopp”.»
+
+**Hva foreslo KI?**
+Build utarbeidet spec fra godkjent Epic, PRD, Architecture Spine og kostmodell. Første review fant fire mangler: synlig delayverdi, initial UX-beslutning, konkret domenefil og eksplisitte PRD-/AD-1/2/3-grenser. En ny reviewer meldte manglende login-fri tilgang; kildekontroll viste at dette allerede var et AC, så funnet ble avvist som falskt. Git/BMAD-undersøkelsen viste at linked worktree mangler den lokale BMAD-installasjonen og at Step 04 inkluderer usporede filer. Clone ble foreslått, men ikke testet.
+
+**Hva valgte jeg å gjøre?**
+Godkjente de fire revisjonene og besluttet 0 minutter/opprinnelig avgang som initial visning; aktiv innsending av tomt felt skal fortsatt avvises. Godkjente specen og valgte «Godkjenn og stopp»: Story 1.1 `ready-for-dev`, Epic 1 `backlog`. Clone-/worktree-isolering er ikke godkjent; CPython 3.14.x mangler, og installasjon er ikke godkjent. Ingen kode, branch, klone, worktree eller avhengigheter ble opprettet/installert.
+
+**Hvordan sjekket jeg det?**
+Fulgte renderet BMAD 6.12.0 build-workflow, inkludert spec self-review, Review spec-runder og «Approve and stop»-statussynk. Kontrollerte GWT-kriterier, frosset intent, spec-status og eksakt sprint-statusnøkkel; Epic 1 ble stående `backlog`. Uavhengig re-review fant ingen blokkerende funn etter revisjon. VS Code fant ingen spec-feil; staged diff bestod `git diff --cached --check`. Ingen applikasjonstester eller miljøkontroll kunne kjøres: appkode finnes ikke og CPython 3.14.x er utilgjengelig.
+
+Spec, Epic Context og sprint-status ble committet alene som `d3e82d888fddf5d5a250583927cfdd3eecaa70fb`; sesjonslogg/issues ble committet som `c3b47c694cae2e7cc90e5edc29dfd6d8991f6e88`. GitHub `main` ble verifisert på `c3b47c694cae2e7cc90e5edc29dfd6d8991f6e88`. Eksisterende PRD-/kostmodellogger og `CLAUDE.md` forble utenfor committene.
+
+---
