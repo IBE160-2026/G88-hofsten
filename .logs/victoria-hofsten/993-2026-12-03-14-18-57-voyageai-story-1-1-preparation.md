@@ -1,6 +1,6 @@
 # VoyageAI Story 1.1-forberedelse
 
-## 2026-12-03 kl. 21:09 — Victoria Hofsten
+## 2026-12-03 kl. 22:02 — Victoria Hofsten
 
 ### Oppgave
 Forberede BMAD Story 1.1, «Open sample voyage and set departure delay», med installert BMAD 6.12.0 build-workflow, godkjente prosjektartefakter og dokumentasjonsspråket i repoet. Bevare eksisterende lokale endringer og stoppe for brukerens godkjenning før programmering.
@@ -20,7 +20,10 @@ Forberede BMAD Story 1.1, «Open sample voyage and set departure delay», med in
 - Uavhengig re-review fant ingen blokkerende funn; dens forslag om manglende login-fri tilgang ble klassifisert som falskt fordi AC allerede sier “no login is required”, i samsvar med Epic “without an account or login”. Alle reviewfunn er triagert i specen.
 - Reviderte specen står fortsatt som `draft`. Strukturelle kontroller bestod: 4 GWT-AC-er, alle godkjente beslutninger og triageposter til stede, 958 ord; ingen faktisk tokenizer tilgjengelig. VS Code fant ingen feil, og `git diff --no-index --check` var ren. Ingen runtime-/dependency-tester kjørt, da det ikke finnes appkode og CPython 3.14.x mangler.
 - Foreslått ved implementering: bruk den separate clone-løsningen for ren BMAD-diff; stage kun eksplisitte storyfiler og kontroller staged pathliste/diff og `git diff --cached --check`. Ingen endring er inkludert i review/commit nå.
+- Brukeren godkjente specen og valgte BMAD «Godkjenn og stopp». Sett spec til `ready-for-dev` og sprint-status `1-1-open-sample-voyage-and-set-departure-delay: ready-for-dev`; `epic-1` forblir `backlog`. Oppdaterte spec, Epic Context og sprint-status ble kontrollert i staged diff og committet alene som `d3e82d888fddf5d5a250583927cfdd3eecaa70fb` (`docs: approve VoyageAI story 1.1 spec`).
+- Pushet de tre lokale commitsene fra `origin/main` til GitHub. `git ls-remote origin refs/heads/main` bekreftet samme SHA `d3e82d888fddf5d5a250583927cfdd3eecaa70fb`. Eksisterende endringer i PRD-/kostmodellogger, `CLAUDE.md` og andre lokale filer ble ikke staged eller committet.
+- Statuskontroller for spec/sprint-status og frosset intent bestod; whitespacekontroll av staged diff var ren. Ingen programmering, runtime-/dependency-installasjon eller tester ble startet.
 
 ### Åpne punkter
-- Brukeren må gi endelig godkjenning av revidert Story 1.1-spec før workflowen kan gå videre.
-- Før programmering må CPython 3.14.x være tilgjengelig og eventuell runtime-/dependency-installasjon godkjennes. Clone-basert Git/BMAD-isolering må godkjennes før opprettelse.
+- Clone-basert BMAD/Git-isolering er ikke godkjent; avklar enkleste kompatible review-strategi før implementering. Ikke opprett clone/worktree/branch uten godkjenning.
+- CPython 3.14.x mangler. Skaff runtime og få godkjenning for eventuell runtime-/dependency-installasjon før `uv sync --locked` og oppstartskontroll.
