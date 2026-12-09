@@ -415,3 +415,12 @@ KI så at samme flertallsfeil fantes i Story 1.1s «Current delay» og meldte de
 **Kvalitetssikring:** 46/46 tester OK i det eksterne `UV_PROJECT_ENVIRONMENT`. Det er én ny formateringstest, og dashboardtesten sjekker nå både «1 minute» og sammenligningsteksten. Rendering ble kontrollert for 0, 1 og 2 minutter. Den frosne delen av specen er uendret mot `HEAD`, og `.venv` og `uv.lock` er urørt. Story 1.2 er satt til `done` i specen og i `sprint-status.yaml`. Den utsatte posten i `deferred-work.md` er merket som løst.
 
 **Læring:** Story 1.1-testen sjekket den feilaktige teksten «1 minutes», så testen beskyttet feilen i stedet for å avdekke den. Grenseverdien 1 bør gi korrekt entall, ikke bare være en gyldig verdi.
+
+**Oppfølging: publisering og avslutning av økten**
+> «Godkjent. Ferdigstill Story 1.2 ved å pushe de lokale commitene til GitHub. Kontroller at kun tilsiktede filer inngår, og at ingen private eller lokalt ekskluderte filer blir publisert.»
+
+Før pushen viste KI hvilke commits og filer som ville bli publisert. Den sjekket hver fil mot `.gitignore` og de lokale exclude-reglene med `git check-ignore --no-index`, og søkte i diffen etter e-postadresser, nøkler og lokale stier. Det var ingen treff, og jeg godkjente publiseringen.
+
+KI skrev loggen etter at pushen var bekreftet og pushet loggcommiten for seg, så loggen beskriver det som faktisk skjedde. Etterpå kontrollerte KI at lokal `main`, `origin/main` og GitHub (`git ls-remote`) peker på samme commit.
+
+**Læring:** En logg som dokumenterer en push, kan ikke inneholde sin egen push. Derfor trengs en ekstra loggcommit og en ny push, og synkroniseringen må kontrolleres etter den siste pushen.
