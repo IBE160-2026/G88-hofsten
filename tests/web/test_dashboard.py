@@ -1,9 +1,15 @@
+import re
 import unittest
 
 from voyageai import create_app
 
 SIMULATED_LABEL = "simulated, illustrative sample. It is not live voyage data."
 UNVALIDATED_LABEL = "planner needs have not been validated"
+
+
+def compact_html(html):
+    """Drop whitespace between tags so tests don't depend on template indentation."""
+    return re.sub(r">\s+<", "><", html)
 
 
 class DashboardTests(unittest.TestCase):
@@ -23,6 +29,27 @@ class DashboardTests(unittest.TestCase):
     def assert_no_result(self, html):
         self.assertNotIn('data-testid="current-delay"', html)
         self.assertNotIn('data-testid="affected-departure"', html)
+        self.assertNotIn('data-testid="comparison"', html)
+        self.assertNotIn('data-testid="scenario-', html)
+
+    def assert_comparison(self, html, rows):
+        self.assertIn('data-testid="comparison"', html)
+        compact = compact_html(html)
+        positions = []
+        for label, speed, eta_b, wait, eta_c, fuel, cost in rows:
+            row = (f'<th scope="row">{label}</th><td>{speed}</td><td>{eta_b}</td>'
+                   f'<td>{wait}</td><td>{eta_c}</td><td>{fuel}</td><td>{cost}</td>')
+            self.assertIn(row, compact)
+            positions.append(compact.index(row))
+        self.assertEqual(positions, sorted(positions), "scenarios not in PRD order")
+        self.assertEqual(html.count('data-testid="scenario-'), 3)
+        self.assertIn("Simulated comparison", html)
+        self.assertIn("B-C stays at 10 knots", html)
+        self.assertIn("not commercial estimates", html)
+        self.assertIn("fuel during the departure delay and port stays, port fees, demurrage", html)
+        lowered = html.lower()
+        for phrase in ("recommend", "meets window", "meets the window", "on time"):
+            self.assertNotIn(phrase, lowered)
 
     def test_debug_off_and_no_login(self):
         self.assertFalse(self.app.debug)
@@ -48,8 +75,12 @@ class DashboardTests(unittest.TestCase):
         self.assertIn(UNVALIDATED_LABEL, html)
         self.assert_result(html, 0, "1 June 00:00")
         self.assertIn('value="0"', html)
-        for word in ("scenario", "12.5", "9.09", "recommend", "fuel"):
-            self.assertNotIn(word, html.lower())
+        self.assert_comparison(html, [
+            ("Keep 10 knots", "10 knots", "3 June 12:00", "0 hours", "5 June 06:00", "45.000 tonnes", "USD 27,000.00"),
+            ("Increase to 12.5 knots", "12.5 knots", "3 June 00:00", "6 hours", "5 June 00:00", "62.125 tonnes", "USD 37,275.00"),
+            ("Reduce to 100/11 knots on A–B", "100/11 knots (about 9.09)", "3 June 18:00", "12 hours", "6 June 00:00",
+             "40.293 tonnes", "USD 24,176.03"),
+        ])
 
     def test_valid_delays(self):
         cases = {
@@ -104,6 +135,32 @@ class DashboardTests(unittest.TestCase):
         final = self.get({"delay": "720"}).get_data(as_text=True)
         self.assert_result(final, 720, "1 June 12:00")
         self.assertEqual(first, final)
+
+    def test_six_hour_comparison(self):
+        html = self.get({"delay": "360"}).get_data(as_text=True)
+        self.assert_comparison(html, [
+            ("Keep 10 knots", "10 knots", "3 June 18:00", "12 hours", "6 June 00:00", "45.500 tonnes", "USD 27,300.00"),
+            ("Increase to 12.5 knots", "12.5 knots", "3 June 06:00", "0 hours", "5 June 00:00", "61.875 tonnes", "USD 37,125.00"),
+            ("Reduce to 100/11 knots on A–B", "100/11 knots (about 9.09)", "4 June 00:00", "6 hours", "6 June 00:00",
+             "40.043 tonnes", "USD 24,026.03"),
+        ])
+
+    def test_twelve_hour_comparison(self):
+        html = self.get({"delay": "720"}).get_data(as_text=True)
+        self.assert_comparison(html, [
+            ("Keep 10 knots", "10 knots", "4 June 00:00", "6 hours", "6 June 00:00", "45.250 tonnes", "USD 27,150.00"),
+            ("Increase to 12.5 knots", "12.5 knots", "3 June 12:00", "0 hours", "5 June 06:00", "61.875 tonnes", "USD 37,125.00"),
+            ("Reduce to 100/11 knots on A–B", "100/11 knots (about 9.09)", "4 June 06:00", "0 hours", "6 June 00:00",
+             "39.793 tonnes", "USD 23,876.03"),
+        ])
+
+    def test_window_boundary_waits_rendered(self):
+        for raw, eta_b, wait in (("359", "3 June 17:59", "0 hours"), ("360", "3 June 18:00", "12 hours"),
+                                 ("361", "3 June 18:01", "11 hours 59 minutes")):
+            with self.subTest(raw=raw):
+                html = self.get({"delay": raw}).get_data(as_text=True)
+                self.assertIn(f'<th scope="row">Keep 10 knots</th><td>10 knots</td>'
+                              f'<td>{eta_b}</td><td>{wait}</td>', compact_html(html))
 
     def test_invalid_after_valid_shows_no_stale_result(self):
         self.get({"delay": "360"})

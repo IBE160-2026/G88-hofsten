@@ -43,6 +43,7 @@ class SampleVoyage:
     legs: tuple[Leg, ...]
     scheduled_departure: datetime
     berth_windows: tuple[BerthWindow, ...]
+    stay_at_b: timedelta
 
 
 SAMPLE_VOYAGE = SampleVoyage(
@@ -64,6 +65,7 @@ SAMPLE_VOYAGE = SampleVoyage(
             datetime(_SIMULATED_YEAR, 6, 4, 18, 0),
         ),
     ),
+    stay_at_b=timedelta(hours=12),
 )
 
 

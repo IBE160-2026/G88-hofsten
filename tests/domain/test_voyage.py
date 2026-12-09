@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from fractions import Fraction
 
 from voyageai.application.open_sample import open_sample
@@ -45,18 +45,24 @@ class SampleFixtureTests(unittest.TestCase):
         self.assertIsInstance(SAMPLE_VOYAGE.berth_windows, tuple)
 
     def test_domain_does_not_import_flask(self):
-        import voyageai.domain.sample_voyage as module
+        import voyageai.domain.sample_voyage as sample_module
+        import voyageai.domain.scenarios as scenarios_module
 
-        self.assertNotIn("flask", vars(module))
-        source = Path(module.__file__).read_text(encoding="utf-8")
-        self.assertNotIn("import flask", source.lower())
-        self.assertNotIn("from flask", source.lower())
+        for module in (sample_module, scenarios_module):
+            with self.subTest(module=module.__name__):
+                self.assertNotIn("flask", vars(module))
+                source = Path(module.__file__).read_text(encoding="utf-8")
+                self.assertNotIn("import flask", source.lower())
+                self.assertNotIn("from flask", source.lower())
 
     def test_domain_and_application_do_not_load_flask(self):
         code = (
             "import sys\n"
             "import voyageai.domain.sample_voyage\n"
+            "import voyageai.domain.scenarios\n"
             "import voyageai.application.open_sample\n"
+            "voyageai.domain.scenarios.compare_scenarios(720)\n"
+            "voyageai.application.open_sample.open_sample(360)\n"
             "assert 'flask' not in sys.modules, sorted(m for m in sys.modules if m.startswith('flask'))\n"
         )
         result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
@@ -90,6 +96,7 @@ class AffectedDepartureTests(unittest.TestCase):
         final = open_sample(720)
         self.assertEqual(final.delay_minutes, first.delay_minutes)
         self.assertEqual(final.departure_from_a, first.departure_from_a)
+        self.assertEqual(final.comparison, first.comparison)
         self.assertEqual(SAMPLE_VOYAGE.scheduled_departure.hour, 0)
 
     def test_open_sample_default_is_zero(self):
@@ -97,6 +104,10 @@ class AffectedDepartureTests(unittest.TestCase):
         self.assertEqual(view.delay_minutes, 0)
         self.assertEqual(view.departure_from_a, SAMPLE_VOYAGE.scheduled_departure)
         self.assertIs(view.voyage, SAMPLE_VOYAGE)
+        self.assertEqual(view.comparison.delay_minutes, 0)
+
+    def test_stay_at_b_is_twelve_hours(self):
+        self.assertEqual(SAMPLE_VOYAGE.stay_at_b, timedelta(hours=12))
 
 
 if __name__ == "__main__":

@@ -7,8 +7,6 @@ recalculated from the immutable sample and the delay in that request.
 from __future__ import annotations
 
 import re
-from datetime import datetime
-from fractions import Fraction
 
 from flask import Blueprint, render_template, request
 
@@ -18,6 +16,14 @@ from voyageai.application.open_sample import (
     MIN_DELAY_MINUTES,
     open_sample,
     sample_voyage,
+)
+from voyageai.presentation.formatting import (
+    format_cost,
+    format_fuel,
+    format_number,
+    format_speed,
+    format_time,
+    format_wait,
 )
 
 bp = Blueprint("dashboard", __name__)
@@ -44,17 +50,6 @@ def parse_delay(raw: str) -> int | None:
     if not MIN_DELAY_MINUTES <= value <= MAX_DELAY_MINUTES:
         return None
     return value
-
-
-def format_time(moment: datetime) -> str:
-    """Simulated clock display, e.g. '1 June 00:00' (no year, no timezone)."""
-    return f"{moment.day} {moment.strftime('%B')} {moment.strftime('%H:%M')}"
-
-
-def format_number(value: Fraction) -> str:
-    if value.denominator == 1:
-        return str(value.numerator)
-    return str(float(value))
 
 
 @bp.get("/")
@@ -85,6 +80,10 @@ def dashboard():
             max_delay=MAX_DELAY_MINUTES,
             format_time=format_time,
             format_number=format_number,
+            format_speed=format_speed,
+            format_wait=format_wait,
+            format_fuel=format_fuel,
+            format_cost=format_cost,
         ),
         status,
     )

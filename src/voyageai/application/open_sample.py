@@ -12,6 +12,7 @@ from voyageai.domain.sample_voyage import (
     SampleVoyage,
     affected_departure,
 )
+from voyageai.domain.scenarios import ComparisonResult, compare_scenarios
 
 __all__ = [
     "DEFAULT_DELAY_MINUTES",
@@ -30,18 +31,20 @@ class SampleVoyageView:
     voyage: SampleVoyage
     delay_minutes: int
     departure_from_a: datetime
+    comparison: ComparisonResult
 
 
 def open_sample(delay_minutes: int = DEFAULT_DELAY_MINUTES) -> SampleVoyageView:
     """Apply the current request's delay to the immutable sample.
 
     No state is kept between calls; every call starts from the original
-    schedule.
+    schedule and computes exactly one comparison of the three responses.
     """
     return SampleVoyageView(
         voyage=SAMPLE_VOYAGE,
         delay_minutes=delay_minutes,
         departure_from_a=affected_departure(delay_minutes),
+        comparison=compare_scenarios(delay_minutes),
     )
 
 

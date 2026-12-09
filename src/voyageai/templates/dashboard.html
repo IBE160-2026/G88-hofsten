@@ -77,6 +77,47 @@
     </div>
     {% endif %}
   </section>
+
+  {% if not error %}
+  <section aria-labelledby="comparison-heading" data-testid="comparison">
+    <h2 id="comparison-heading">Simulated comparison of the three responses</h2>
+    <p>Simulated results for a departure delay of <strong>{{ view.comparison.delay_minutes }} minutes</strong>.
+       Only the A-B speed differs; B-C stays at {{ format_speed(view.comparison.scenarios[0].bc_speed_knots) }} in all three responses.</p>
+    <table>
+      <caption>Simulated, illustrative figures for the current delay</caption>
+      <thead>
+        <tr>
+          <th scope="col">Response</th>
+          <th scope="col">A-B speed</th>
+          <th scope="col">ETA B</th>
+          <th scope="col">Berth wait at B</th>
+          <th scope="col">ETA C</th>
+          <th scope="col">Total modelled fuel</th>
+          <th scope="col">Simulated fuel cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in view.comparison.scenarios %}
+        <tr data-testid="scenario-{{ s.id }}">
+          <th scope="row">{{ s.label }}</th>
+          <td>{{ format_speed(s.ab_speed_knots) }}</td>
+          <td>{{ format_time(s.eta_b) }}</td>
+          <td>{{ format_wait(s.berth_wait_minutes) }}</td>
+          <td>{{ format_time(s.eta_c) }}</td>
+          <td>{{ format_fuel(s.total_fuel_tonnes) }}</td>
+          <td>{{ format_cost(s.fuel_cost_usd) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p><strong>Simulated figures:</strong> these values come from an illustrative cost model
+       (fuel per day = 12 × (speed / 10)³ tonnes while sailing, 1 tonne per day while waiting for a berth at B,
+       simulated price USD 600 per tonne, 12-hour stay at B). They are not commercial estimates.</p>
+    <p><strong>Excluded:</strong> fuel during the departure delay and port stays, port fees, demurrage,
+       and other commercial or contractual costs.</p>
+    <p>Times and fuel are rounded half-up for display only (ETA to the minute, fuel to three decimals, cost to cents).</p>
+  </section>
+  {% endif %}
   </main>
 </body>
 </html>
