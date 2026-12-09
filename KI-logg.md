@@ -273,3 +273,21 @@ Backupen på `~/VoyageAI-sikkerhetskopi-2026-12-04_10-56-55/G88-hofsten` ble sam
 Etter kontroll av komplette staged differ ble de to loggene committet som `669040da46b92a8d3da1ec5079fd35e5648239d4` og `CLAUDE.md` som `05c4a895bce421d9696e2c75b99456b572568574`; begge ble pushet, og GitHub `main` matchet sistnevnte SHA. Brief-filene ble innholdsvurdert og sjekket for vanlige e-post-/nøkkelmønstre uten treff; beslutningshistorikken inneholder personlige opplysninger, og researchkilder ble ikke etterprøvd. Filene er ikke committet. BMADs interne diff inkluderer usporede filer, men exclude-semantikken er ikke dokumentert eller testet i faktisk build. Ingen programmering, runtimeinstallasjon eller endring av BMAD/Git-exclude ble utført.
 
 ---
+
+### Dato: 09.12.2026 (Git-exclude og BMAD-review)
+
+**KI-verktøy:** GitHub Copilot i VS Code
+
+**Hva prøvde jeg å gjøre?**
+Undersøke om lokal Git-exclude kan være del av en trygg strategi for Story 1.1 uten å endre prosjektets Git-regler eller omgå installert BMAD 6.12.0.
+
+**Viktig promptutdrag:**
+> «Jeg godkjenner den foreslåtte avgrensede Git-testen med midlertidige eksempeldata utenfor originalprosjektet.»
+
+**Hva foreslo KI og hva valgte jeg?**
+KI foreslo en isolert test av Git-mekanismen før valg av implementeringsstrategi. Jeg godkjente testen, men ikke endring av prosjektets exclude-regler, godkjent story eller BMAD-installasjon. Testen ble utført i et separat midlertidig Git-repo med syntetiske filer og en syntetisk baseline-commit; ingen prosjektkode ble laget.
+
+**Hvordan sjekket jeg det?**
+Med lokal `.git/info/exclude` viste `git ls-files --others --exclude-standard` story-eksempelet, men ikke den ekskluderte lokale filen; `git ls-files --others` viste begge. En endret, allerede sporet fil ble fortsatt vist i `git diff` selv om exclude-mønsteret matchet den. Resultatet beviser Git-atferd for disse kommandoene, ikke hvordan den faktiske BMAD-diffen lages. Build Step 03/04 krever diff siden baseline inkludert usporede filer; Step 05 krever lokal commit ved skittent tre. Ingen faktisk build-review, loopback, implementering eller runtimeinstallasjon er gjennomført. Før review må den faktiske diffen og beskyttede filer kontrolleres, og ved uvedkommende endring må arbeidet stoppes uten automatisk reversering.
+
+---
