@@ -51,3 +51,25 @@ Sikre tidligere arbeid før Story 1.1, lagre to godkjente historiske dokumentend
 - Avklar BMAD/Git-isolering og verifiser faktisk intern review-diff før implementering; clone er ikke godkjent.
 - CPython 3.14.x mangler; eventuell runtime- og dependency-installasjon krever godkjenning.
 - Avklar publisering av brief-addendum og beslutningshistorikk etter vurdering av personvern og researchkilder.
+
+## 2026-12-09 kl. 09:58 — Victoria Hofsten
+
+### Oppgave
+Teste lokal Git-exclude med syntetiske data utenfor prosjektet og vurdere om mekanismen kan inngå i en sikker BMAD 6.12.0-strategi for Story 1.1.
+
+### Plan
+- Sammenligne Git-listinger med og uten standard exclude-regler i et separat eksempelrepo.
+- Kontrollere at exclude ikke skjuler endringer i en allerede sporet fil.
+- Sammenholde funnene med build Step 03/04/05, dokumentere grensene for testen og bevare prosjektets eksisterende filer.
+
+### Resultat
+- Opprettet et separat eksempelrepo i systemets tempområde med egne testfiler og `.git/info/exclude`; ingen exclude-regler i VoyageAI ble endret. Testrepoet fikk en syntetisk baseline-commit, ikke en prosjektcommit.
+- `git ls-files --others --exclude-standard` viste story-eksempelet, men skjulte det lokalt ekskluderte eksempelet; `git ls-files --others` viste begge. `git status --ignored` identifiserte det ekskluderte eksempelet. En endret, allerede sporet fil forble synlig i `git diff` selv om exclude-mønsteret matchet den.
+- Testen viser Git-mekanismen, ikke hvordan BMAD faktisk konstruerer sin interne diff. Installert build Step 03/04 krever alle endringer siden baseline, inkludert usporede filer, men angir ikke en konkret diff-kommando eller hvordan ignorerte filer behandles. Step 05 krever en lokal commit når arbeidskopien er skitten. Separat `bmad-code-review` erstatter ikke build-reviewen.
+- Ved eventuell implementering må Step 03 sin faktiske diff og en forhåndsregistrert oversikt over beskyttede filer kontrolleres før Step 04 og review-loopback. Ved uvedkommende endring eller uklar exclude-semantikk: stopp uten reversering og avklar med brukeren. Dette er planlagt kontroll, ikke en gjennomført build eller verifisert strategi.
+- Godkjent spec og sprint-status, BMAD-installasjonen og prosjektets Git-exclude ble ikke endret; ingen implementering, runtimeinstallasjon eller push ble gjort. Før dokumentasjonsendringene var prosjektets HEAD `d7e5afec8e164cbe83069ea7bd7f4eb99125f405`, staging tom og 269 filer usporet.
+
+### Åpne punkter
+- Avklar BMAD/Git-isolering og hvordan faktisk intern diff skal kontrolleres før review; clone/worktree/branch og endring av prosjektets exclude er ikke godkjent.
+- CPython 3.14.x og eventuell runtime-/dependency-installasjon må avklares før oppstartskontroll.
+- Avklar eventuell publisering av brief-addendum og beslutningshistorikk etter personvern- og kildevurdering.
