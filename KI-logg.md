@@ -307,4 +307,16 @@ Jeg ba KI oppdatere den ikke-frosne miljønoten og avklare Git-identitet før sa
 
 Jeg godkjente lokal Git-identitet i klonen, avgrensede spec-/dokumentasjonscommits og installasjon av CPython 3.14.10 i uv sitt brukermiljø. KI satte identiteten bare i klonens `.git/config`, gjennomgikk staged differ og kontrollerte at `8a64e3f2c8f06cf681b962f9c00f8e2d63a92d30` kun inneholder spec og KI-logg, og `d7b229b6fd5e2550b53f94232f5ecadbae8e7e5d` kun sesjonslogg og issues. `uv python find 3.14.10` og kjøring av interpreteren bekreftet CPython 3.14.10. Ingen prosjektavhengigheter eller `.venv` ble installert/opprettet, og ingen implementering eller push ble startet.
 
+**Oppfølging: tilbake til originalmappen**
+> «Jeg ønsker å fortsette i den opprinnelige G88-hofsten-mappen.»
+
+Jeg godkjente kontrollert fast-forward av de fire dokumentasjonscommittene og revisjon av specens ikke-frosne Git-/miljønote. Etter kollisjons- og manifestkontroll fast-forwardet KI originalens `main` til `3274b9b3ff854c3bdaab2fbd817fecebe8e16ffb`; klonen ble beholdt og ingen push ble gjort. Etterkontroll fant ingen endring i 1 598 øvrige beskyttede stier, og de 269 usporede filene var fortsatt til stede. Git-internals og de fire godkjente målfilene var ikke del av etterkontrollen.
+
+KI utarbeidet en privat forhåndsvisning med 269 eksakte, rotforankrede filregler, én per eksisterende usporet fil, uten planlagte storybaner. Ingen regel ble aktivert, og Git-exclude-filen var uendret. Selve BMAD Step 03/04-diffens håndtering av lokal exclude er fortsatt uverifisert. Den reviderte ikke-frosne noten beskytter originalens Python 3.9.6-`.venv` og krever et separat godkjent prosjektmiljø. Self-review bekreftet byte-identisk frosset intent og akseptansekriterier samt uendret story-status. Ny note og exclude-forslag venter på min bekreftelse; implementering er ikke startet.
+
+**Oppfølging: godkjent originalmiljø**
+> «Jeg godkjenner den reviderte ikke-frosne Git-/miljønoten, de 269 eksakte exclude-reglene i forhåndsvisningen og et separat Python-miljø som bevarer eksisterende .venv.»
+
+Etter kontroll av forslagsfilens SHA-256 og det eksisterende filsettet la KI de 269 eksakte reglene til originalens lokale `.git/info/exclude`. Kontroll viste at alle godkjente filer matches og ti planlagte storybaner ikke er ignorert. Dette er Git-kontroll, ikke bevis på at den faktiske interne BMAD-diffen oppfyller kravet om usporede endringer. KI opprettet et separat miljø utenfor prosjektet med allerede installert CPython 3.14.10 og uten nettverk eller prosjektavhengigheter; originalens `.venv` ble kontrollert som Python 3.9.6. Den ikke-frosne specen angir miljøet via `UV_PROJECT_ENVIRONMENT`. Et oppdatert privat manifest dekker 1 598 beskyttede stier; mutable story-/loggdokumenter og Git-internals utenom exclude-filen er unntatt. Full BMAD-review, avhengighetsinstallasjon og implementering er fortsatt ikke startet.
+
 ---
