@@ -47,7 +47,8 @@ Kjøre `bmad-code-review` på Story 1.1 (sprint-status `review`) mot specen, med
   - Dashboardet har fått et `<main>`-landemerke.
 - `uv run --locked python -m unittest discover -s tests` ga 20/20 OK med `UV_PROJECT_ENVIRONMENT` fra specen; `.venv` er urørt. Den frosne delen av specen er verifisert identisk med `HEAD`.
 - Status: specen står som `done` og sprint-status 1-1 er satt til `done`, så avviket mellom spec og sprint-status er rettet.
-- Commit `cc8b776` (`fix: apply code review patches for Story 1.1`) inneholder kode, tester, spec, sprint-status og `KI-logg.md`. Ingen push.
+- Commit `cc8b776` (`fix: apply code review patches for Story 1.1`) inneholder kode, tester, spec, sprint-status og `KI-logg.md`.
+- Push etter at brukeren ba om det: før push var arbeidskopien clean, branchen var `main` i originalprosjektet G88-hofsten, og alle 11 lokale commits (`8a64e3f`..`139dcdd`, alle med Story 1.1-arbeid) var kontrollert. `git push origin main` flyttet `origin/main` fra `24881d7` til `139dcdd`; lokal `HEAD`, `origin/main` og `git ls-remote` pekte på samme commit. Denne loggoppdateringen ble committet og pushet etterpå.
 
 ### Åpne punkter
 - Specens oppstartskommando i Verification mangler `--locked` og nevner ikke `UV_PROJECT_ENVIRONMENT`. Funnet ble avvist i reviewen fordi rettingen krever endring av specen under review; ta det med når oppstartskommandoen dokumenteres i README.
