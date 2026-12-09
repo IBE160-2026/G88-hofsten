@@ -249,3 +249,27 @@ Fulgte renderet BMAD 6.12.0 build-workflow, inkludert spec self-review, Review s
 Spec, Epic Context og sprint-status ble committet alene som `d3e82d888fddf5d5a250583927cfdd3eecaa70fb`; sesjonslogg/issues ble committet som `c3b47c694cae2e7cc90e5edc29dfd6d8991f6e88`. GitHub `main` ble verifisert på `c3b47c694cae2e7cc90e5edc29dfd6d8991f6e88`. Eksisterende PRD-/kostmodellogger og `CLAUDE.md` forble utenfor committene.
 
 ---
+
+### Dato: 04.12.2026 (sikkerhetskopi og BMAD-forberedelse)
+
+**KI-verktøy:** GitHub Copilot i VS Code
+
+**Hva prøvde jeg å gjøre?**
+Bevare tidligere arbeid og etablere et trygt grunnlag for senere Story 1.1-implementering, uten å endre godkjent spec eller starte programmering.
+
+**Viktige promptutdrag:**
+> «Opprett en ny, separat og verifisert sikkerhetskopi av dagens prosjektstatus, inkludert Git-historikk, sporede, usporede, ignorerte og skjulte filer.»
+>
+> «Undersøk om vi kan verifisere håndteringen av lokalt ekskluderte filer mot den faktiske interne diffen i bmad-build, uten å endre BMADs arbeidsflyter eller starte implementering.»
+>
+> «Jeg godkjenner sikkerhetskopien som en tilstrekkelig prosjektbackup med de dokumenterte begrensningene.»
+
+**Hva foreslo KI og hva valgte jeg?**
+Første `rsync -aEH`-forsøk feilet med tilgangsfeil. KI undersøkte kildelesbarhet, Git-integritet og macOS-attributter; dry-run med `-E` ga metadatafeil, men årsaken til den opprinnelige feilen ble ikke endelig fastslått. Jeg godkjente et nytt forsøk med `ditto`, deretter en pragmatisk vurdering og til slutt backupen med dokumenterte begrensninger. Jeg godkjente separate commits for to tidligere sesjonslogger og `CLAUDE.md`, men ikke publisering av brief-filene eller endring av Git-exclude, BMAD eller Story 1.1-specen.
+
+**Hvordan sjekket jeg det?**
+Backupen på `~/VoyageAI-sikkerhetskopi-2026-12-04_10-56-55/G88-hofsten` ble sammenlignet med originalen: alle 1 580 vanlige filer og alle tre symlinkmål samsvarte; Git-historikk og Git-status hadde identiske kontrollsummer, og `git fsck` bestod. Tre symlinkers `UF_HIDDEN`, samt `com.apple.provenance` og 16 `com.apple.quarantine`-verdier i `.venv`, avviker. Kopien er ikke metadata-identisk, ikke testet ved gjenoppretting og ligger på samme disk. Ved gjenoppretting bør `.venv` opprettes og BMAD-snapshot rendres på nytt.
+
+Etter kontroll av komplette staged differ ble de to loggene committet som `669040da46b92a8d3da1ec5079fd35e5648239d4` og `CLAUDE.md` som `05c4a895bce421d9696e2c75b99456b572568574`; begge ble pushet, og GitHub `main` matchet sistnevnte SHA. Brief-filene ble innholdsvurdert og sjekket for vanlige e-post-/nøkkelmønstre uten treff; beslutningshistorikken inneholder personlige opplysninger, og researchkilder ble ikke etterprøvd. Filene er ikke committet. BMADs interne diff inkluderer usporede filer, men exclude-semantikken er ikke dokumentert eller testet i faktisk build. Ingen programmering, runtimeinstallasjon eller endring av BMAD/Git-exclude ble utført.
+
+---
