@@ -21,7 +21,9 @@ Fortsette VoyageAI i Claude Code etter overgang fra GitHub Copilot: bekrefte BMA
 - Step 05: spec satt til `done`, sprint-status 1-1 til `review`. Frosset intent var byte-identisk med `HEAD`. Den stagede diffen (17 filer) ble kontrollert før commit `b0c142a2634696768b9c964582b970583f95eeb5` (`feat: open sample voyage and set departure delay (Story 1.1)`). Ingen push.
 - Oppdaterte `KI-logg.md` med overgangen fra Copilot til Claude Code, godkjenningene, review-triage og kvalitetssikringen. KI-loggen er ikke committet, i tråd med CLAUDE.md-regelen om ingen egen commit for den.
 
+- Manuell brukertest: KI startet appen med den godkjente kommandoen i det separate miljøet (CPython 3.14.10, debug av), og den svarte HTTP 200 på `http://127.0.0.1:5000/`. Brukeren bekreftet i nettleseren at dashboardet vises, at gyldige verdier gir beregnet avgangstid, og at ugyldige verdier gir feilmelding i rød boks. Serveren ble deretter stoppet. Ingen prosjektfiler ble endret under testen.
+- Avklaring: i BMAD 6.12.0 stopper `bmad-build` på `review` i sprint-status; overgangen til `done` gjøres av `bmad-code-review` (separat økt). Storyen er klargjort for det.
+
 ### Åpne punkter
-- Gjennomfør specens manuelle nettleserkontroll: standardvisning, gyldig og ugyldig input, og gjentatte endringer. Bruk `http://127.0.0.1:5000/`, fordi macOS AirPlay Receiver også lytter på port 5000.
-- Story 1-1 står som `review` i sprint-status. Avgjør om den skal gjennom en egen kodegjennomgang før den settes til `done`.
+- Kjør `bmad-code-review` på Story 1.1 i en ny økt; den setter `done` i sprint-status når ingen `patch`-funn eller funn med høy/middels alvorlighet står åpne.
 - Dokumenter oppstarts- og testkommandoer (med `UV_PROJECT_ENVIRONMENT`) i `README.md` før innlevering. Specen krevde det ikke.
