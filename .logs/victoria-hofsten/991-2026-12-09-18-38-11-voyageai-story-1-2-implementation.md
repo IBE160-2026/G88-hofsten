@@ -23,3 +23,28 @@ Starte og gjennomføre Story 1.2 (sammenligne de tre beregnede reiseresponsene) 
 
 ### Åpne punkter
 - Kjør `bmad-code-review` på Story 1.2 i en ny økt. Den setter `done` i sprint-status.
+
+## 2026-12-09 kl. 19:05 — Victoria Hofsten
+
+### Oppgave
+Gjøre en egen `bmad-code-review` i full modus av Story 1.2 for området `6427586..79e1296`, mot specen. Funnene skulle legges fram for brukerens vurdering. Frozen intent, beregningsmodellen og det eksisterende Python-miljøet skulle bevares. Ingen push, og Story 1.3 skulle ikke startes.
+
+### Plan
+- Kjøre fire separate review-subagenter på diffen: Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor.
+- Sjekke hvert funn mot koden og testene, sortere dem etter workflowen og føre dem i specens `### Review Findings`.
+- Gjøre det brukeren valgte (alternativ 1: begge patchene, i tillegg til den utsatte Story 1.1-feilen), teste på nytt, og sette Story 1.2 til `done`.
+- Spec: [spec-1-2](../../.docs/implementation-artifacts/spec-1-2-compare-the-three-calculated-voyage-responses.md)
+
+### Resultat
+- **Review:** 21 rå funn ble til 2 patch-funn, 1 utsatt og 18 avviste. Det var ingen funn som krevde beslutning. Verification Gap fant ingen hull, og Acceptance Auditor fant ingen brudd på akseptansekriteriene; 0-, 6- og 12-timerstallene stemmer med PRD FR-5. Begrunnelsene står i specen.
+- **Patcher:**
+  - Ny `format_minutes` i `presentation/formatting.py` gir riktig entall og flertall. Den brukes nå både i sammenligningsteksten og i Story 1.1s «Current delay», så 1 minutt viser «1 minute».
+  - `_fixed` runder nå gjennom `round_half_up`, så det finnes bare én avrundingsregel.
+  - Story 1.1-testen som krevde «1 minutes», er rettet, og det er lagt til en enhetstest for `format_minutes`.
+- **Tester:** 46/46 OK i det eksterne `UV_PROJECT_ENVIRONMENT`. Rendering er kontrollert for 0, 1 og 2 minutter. `.venv` og `uv.lock` er urørt, og den frosne delen av specen er uendret mot `HEAD`.
+- **Status:** Story 1.2 er `done` i specen og i `sprint-status.yaml`. Ny fil `.docs/implementation-artifacts/deferred-work.md`, der Story 1.1-posten er merket som løst.
+- **KI-logg:** `KI-logg.md` ble oppdatert med review-oppfølgingen og tatt med i review-commiten `b3bf245`. Lokal commit, ingen push.
+- **issues.md:** Punktet «kjør `bmad-code-review` på Story 1.2» er lukket.
+
+### Åpne punkter
+Ingen nye.
