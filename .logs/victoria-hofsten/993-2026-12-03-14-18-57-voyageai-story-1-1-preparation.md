@@ -75,8 +75,10 @@ Teste lokal Git-exclude med syntetiske data utenfor prosjektet og vurdere om mek
 - Presiserte bare den ikke-frosne Git-noten i klonens story-spec. Frosset intent og akseptansekriterier ble sammenlignet byte for byte med `HEAD`; begge var uendret. Status er fortsatt `ready-for-dev`. Eksakt exclude-semantikk i faktisk intern Step 03/04-diff er fortsatt ikke testet og er et stoppkriterium før review.
 - Brukeren godkjente den reviderte Git-noten og klonestrategien. Miljøkontrollen viste uv 0.13.8, system-Python 3.9.6, uv-styrt CPython 3.15.2, ingen `.venv` i klonen og ingen installert CPython 3.14.x. Den ikke-frosne miljønoten ble korrigert; self-review bekreftet at frosset intent, akseptansekriterier, `ready-for-dev` og Step 03/04/05-kontrollpunkter er uendret. Ingen runtime eller avhengigheter ble installert.
 - De fem siste prosjektcommittene bruker Victoria Hofsten og samme prosjekt-e-post; klonen har ingen lokal Git-identitet konfigurert. Brukeren ba om samlet godkjenning før lokal konfigurasjon i klonen, dokumentasjonscommits og installasjon av CPython 3.14.10. Ingen Git-konfigurasjon, commit eller push ble gjennomført i dette steget.
+- Brukeren godkjente lokal Git-identitet, dokumentasjonscommits og installasjon av CPython 3.14.10. Identiteten ble konfigurert kun i klonens `.git/config`, i samsvar med tidligere prosjektcommits. Full staged diff ble kontrollert før spec/KI-logg-commit `8a64e3f2c8f06cf681b962f9c00f8e2d63a92d30` og sesjonslogg/issues-commit `d7b229b6fd5e2550b53f94232f5ecadbae8e7e5d`; commitinnholdet ble verifisert.
+- `uv python install 3.14.10` installerte kun runtime i brukerens uv-miljø. `uv python find 3.14.10` og kjøring av interpreter bekreftet CPython 3.14.10. Ingen prosjekt-`.venv`, prosjektavhengigheter, implementering eller push ble opprettet/utført. Miljønoten ble oppdatert med det faktisk verifiserte resultatet.
 
 ### Åpne punkter
 - Kontroller faktisk intern Step 03/04-diff og beskyttelsesmanifest før review; lokal exclude i originalen er ikke endret.
-- CPython 3.14.x og eventuell runtime-/dependency-installasjon må avklares før oppstartskontroll.
+- Installasjon av prosjektavhengigheter må inngå i godkjent implementering før `uv sync --locked` og oppstartskontroll.
 - Avklar eventuell publisering av brief-addendum og beslutningshistorikk etter personvern- og kildevurdering.
