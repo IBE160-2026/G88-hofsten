@@ -74,9 +74,13 @@ On first dashboard open, show a default delay of 0 minutes and the original depa
 
 ## Prerequisites & Change Safety
 
-Local: uv 0.13.8; system and `.venv` Python 3.9.6; uv-managed Python 3.9.6 and 3.15.2. Required CPython 3.14.x (`>=3.14,<3.15`) is absent; architecture recommends uv 0.13.9. Do not install/update anything during preparation. Startup verification requires the runtime and approval to install dependencies.
+Local clone at preparation: uv 0.13.8, system Python 3.9.6, and an installed uv-managed CPython 3.15.2; the clone has no `.venv`. Required CPython 3.14.x (`>=3.14,<3.15`), with 3.14.10 as the architecture's seed version, is not installed. Architecture recommends uv 0.13.9. Installing the runtime or project dependencies requires human approval; `uv sync --locked` and startup verification also require the story's manifest and lockfile.
 
-BMAD/Git: `render_skill.py` requires `_bmad/` and skill sources, then renders root-relative paths. These BMAD files are untracked; Step 03/04 include untracked files. After approval, use a separate clone from current `HEAD`, copy `_bmad/`, `.claude/skills/bmad-build/`, and approved spec/context, rerender, and exclude `_bmad/` plus `.claude/skills/bmad-build/` in clone-local `.git/info/exclude`. Verify only approved docs/code enter the diff. A plain worktree lacks setup; linked worktrees share Git metadata. The original tree remains untouched. Nothing is created.
+BMAD/Git: Work from the separate clone after human confirmation. The original project's protected files are recorded in a private manifest outside both worktrees. The clone has the required local BMAD files and a root-specific rendered snapshot; its `.git/info/exclude` contains only exact, root-anchored paths for the 36 copied setup files. Do not ignore new story files or omit untracked changes required by BMAD. The exclude mechanism's compatibility with the actual Build diff remains unverified.
+
+Before implementation, verify the agreed clone `HEAD`, clean staging, protected-file manifest, exact excludes, and visibility of planned story files. Step 03 records that full `HEAD` as `baseline_commit`; preserve it. After the implementation handoff, inspect the actual Step 03 diff, including untracked story files, and compare protected files against the manifest. Before launching Step 04 reviewers, inspect the rewritten review diff and verify protected files again. If unrelated files changed, a required story change is missing, or exclude handling cannot satisfy BMAD's untracked-file requirement, stop without review, rollback, or commit and ask the human. Do not use the separately scoped `bmad-code-review` as a substitute for Build review.
+
+Before Step 05, inspect the complete working tree and staged diff; commit only explicitly approved story code, tests, and necessary spec/status documentation. Verify the commit contents. Do not push automatically. Do not alter the original project or its exclude rules.
 
 ## Verification
 

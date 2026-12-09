@@ -290,4 +290,16 @@ KI foreslo en isolert test av Git-mekanismen før valg av implementeringsstrateg
 **Hvordan sjekket jeg det?**
 Med lokal `.git/info/exclude` viste `git ls-files --others --exclude-standard` story-eksempelet, men ikke den ekskluderte lokale filen; `git ls-files --others` viste begge. En endret, allerede sporet fil ble fortsatt vist i `git diff` selv om exclude-mønsteret matchet den. Resultatet beviser Git-atferd for disse kommandoene, ikke hvordan den faktiske BMAD-diffen lages. Build Step 03/04 krever diff siden baseline inkludert usporede filer; Step 05 krever lokal commit ved skittent tre. Ingen faktisk build-review, loopback, implementering eller runtimeinstallasjon er gjennomført. Før review må den faktiske diffen og beskyttede filer kontrolleres, og ved uvedkommende endring må arbeidet stoppes uten automatisk reversering.
 
+**Oppfølging: klonebasert strategi**
+> «Jeg godkjenner den anbefalte clone-baserte Git-strategien med de beskrevne sikkerhets- og BMAD-kontrollene.»
+
+Jeg godkjente en separat klone og presisering av den ikke-frosne Git-noten, men ikke implementering eller Python-installasjon. KI opprettet privat manifest for originalens 2 074 stier, klonet GitHub `main` ved `24881d7bfcbcbdb788273219f8b055036e2569b4` og kopierte 36 nødvendige BMAD-filer samt den config-filen som kreves for kommunikasjonsspråk. I klonen ble bare disse 36 filbanene ekskludert med eksakte lokale regler; kursmateriale og privat brief-historikk ble ikke kopiert. Et eget manifest dekker klonens BMAD-oppsett.
+
+BMAD 6.12.0 ble rendret offline fra klonens rot. Snapshotets 14 output-hasher og rotstier ble verifisert, planlagte storyfiler var ikke ignorert, og originalmanifestet viste null avvik etter oppsett. Den reviderte Git-noten beholdt frosset intent og akseptansekriterier byte-identisk med `HEAD`. Faktisk Step 03/04-diff og Python 3.14-miljø er fortsatt ikke testet; disse må avklares før review og oppstart. Ingen implementering eller push fra klonen ble gjort.
+
+**Oppfølging: godkjenning og miljønote**
+> «Jeg godkjenner den reviderte Git-noten og den clone-baserte strategien.»
+
+Jeg ba KI oppdatere den ikke-frosne miljønoten og avklare Git-identitet før samlet godkjenning av lokal konfigurasjon, dokumentasjonscommits og CPython 3.14.10. KI kontrollerte at klonen ikke har `.venv`, at system-Python er 3.9.6, at uv er 0.13.8 og at installert uv-styrt Python er 3.15.2; CPython 3.14.x mangler. Miljønoten ble oppdatert, og self-review bekreftet uendret frosset intent, akseptansekriterier, story-status og BMAD-kontrollpunkter. De fem siste prosjektcommittene har samme forfatteridentitet; klonen har ingen lokal identitet konfigurert. Ingen identitet, runtime eller avhengigheter ble installert/konfigurert, og ingen commit, push eller implementering ble startet i dette steget.
+
 ---
