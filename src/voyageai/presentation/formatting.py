@@ -14,6 +14,7 @@ from fractions import Fraction
 __all__ = [
     "format_cost",
     "format_fuel",
+    "format_minutes",
     "format_number",
     "format_speed",
     "format_time",
@@ -30,7 +31,7 @@ def round_half_up(value: Fraction | int, places: int) -> Fraction:
 
 def _fixed(value: Fraction | int, places: int, *, group: bool = False) -> str:
     """Render ``value`` rounded half-up with exactly ``places`` decimals."""
-    scaled = math.floor(Fraction(value) * 10**places + Fraction(1, 2))
+    scaled = int(round_half_up(value, places) * 10**places)
     sign = "-" if scaled < 0 else ""
     whole, frac = divmod(abs(scaled), 10**places)
     whole_text = f"{whole:,}" if group else str(whole)
@@ -88,6 +89,11 @@ def format_speed(knots: Fraction | int) -> str:
 
 def _plural(count: int, unit: str) -> str:
     return f"{count} {unit}" if count == 1 else f"{count} {unit}s"
+
+
+def format_minutes(minutes: int) -> str:
+    """Whole minutes with correct singular/plural, e.g. '1 minute', '360 minutes'."""
+    return _plural(minutes, "minute")
 
 
 def format_wait(minutes: int) -> str:

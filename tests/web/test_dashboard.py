@@ -21,7 +21,9 @@ class DashboardTests(unittest.TestCase):
         return self.client.get("/", query_string=query)
 
     def assert_result(self, html, minutes, departure):
-        self.assertIn(f'data-testid="current-delay">{minutes} minutes<', html)
+        unit = "minute" if minutes == 1 else "minutes"
+        self.assertIn(f'data-testid="current-delay">{minutes} {unit}<', html)
+        self.assertIn(f"departure delay of <strong>{minutes} {unit}</strong>", html)
         self.assertIn(f'data-testid="affected-departure">{departure}<', html)
         self.assertIn(f'value="{minutes}"', html)
         self.assertNotIn("Invalid delay", html)

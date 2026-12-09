@@ -66,11 +66,42 @@ The default view (no delay submitted) shows the comparison for 0 minutes, extend
 - Given any valid delay 0–720, when compared, then every scenario has a defined wait using the two listed windows and the domain returns exact `Fraction`/`datetime`/`int` types per AD-7.
 - Given the domain is imported without Flask, when tests call `compare_scenarios` directly, then results match the oracles and `flask` is not loaded.
 
+### Review Findings
+
+Separate code review, full mode (2026-12-09; range `6427586..79e1296`; layers: Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor — none skipped or failed; Verification Gap reported no gaps; Acceptance Auditor reported no AC violations).
+
+- [x] [Review][Patch] Comparison intro says "1 minutes" for a 1-minute delay (`low`, blind-hunter) [src/voyageai/templates/dashboard.html:84]
+- [x] [Review][Patch] `_fixed` duplicates the half-up formula instead of calling the exported, tested `round_half_up` (`low`, blind-hunter) [src/voyageai/presentation/formatting.py:33]
+- [x] [Review][Defer] Story 1.1 "Current delay: 1 minutes" has the same plural defect [src/voyageai/templates/dashboard.html:75] — deferred: pre-existing (Story 1.1), not introduced by this change. Resolved 2026-12-09 at the user's request together with the Story 1.2 patch (shared `format_minutes`).
+
+**Rejected:**
+
+- `low` BH2/AA4 — Spec `status: 'done'` vs sprint `review`: the review workflow sets both statuses at completion; the fix edits the spec under review.
+- `false` BH2 (BH11 note) — Earlier triage note about spec/sprint being outside the diff; fix edits the spec under review.
+- `low` BH3 — Verification command hardcodes a personal environment path and the ports differ (5057/5000); fix edits the spec under review.
+- `low` BH5 — `test_every_valid_delay_has_defined_wait` accepts any B window: the 0/6/12-hour and boundary oracles pin exact waits, including second-window cases (e.g. 360 Keep → 720 min), so a wrong-window bug would fail the suite.
+- `low` BH6 — Opening edge at minus one minute (Increase at 359 → 1 minute) is untested: the opening edge itself is pinned (360 Increase → 3 June 06:00, wait 0), `max(opens − eta, 0)` has no off-by-one path, and the matrix specifies only the closing-edge cases.
+- `false` BH7 — 0-delay fuel and cost in the web test have no source: they follow from the approved model (spec Design Notes); fix edits the spec under review.
+- `false` BH8/AA5 — Fuel breakdown not shown: the spec's table columns list only total fuel; the components are verified in the domain (`test_six_hour_oracle`).
+- `false` BH9 — `stay_at_b` is named after one port: the spec specifies "12-hour stay at B" for the single fixture; no caller diverges.
+- `low` BH10 — No docstrings on `ScenarioResult`/`ComparisonResult`: the typed fields and the module docstring already state exact, unrounded values; no harm named.
+- `false` BH11 — "0 hours" for no wait: matches the spec matrix wording ("wait 0 / 6 / 12 hours").
+- `false` BH12 — Formatters are passed one by one to `render_template`: a design preference with no named harm.
+- `false` EC1 — Negative/non-int `places`: every caller passes the literal 2 or 3.
+- `false` EC2 — Float into formatters: every caller passes a domain `Fraction`/`int` (already rejected as EC5 in build review).
+- `false` EC3 — Non-int `format_wait`: `berth_wait_minutes` is always `int` (AD-7, tested).
+- `false` EC4 — Negative half-step rounds toward +∞: no negative value is produced, and the spec defines half-up as `floor(x·10ⁿ + ½)`.
+- `low` AA1 — Template restates cost-model constants: the same issue as build-review BH1, rejected for the same reason.
+- `low` AA2 — Hyphen instead of en dash in the "A-B speed" header: the same issue as build-review BH10, rejected for the same reason.
+- `false` AA3 — A float speed is rejected by the type check, not the range check: the behaviour is correct, and the range path is tested with `Fraction(799, 100)`.
+
 ## Implementation Notes
 
 - Reuse the Story 1.1 environment; no `uv sync`, lock change, or dependency install is needed.
 - 2026-12-09: Implemented as specified. Scenario IDs chosen: `keep_10`, `increase_12_5`, `reduce_100_11`. `format_time`/`format_number` moved to `presentation/formatting.py`; `format_number` now renders exact text (never float). Arrival after the last B window or a non-whole-minute time raises `ValueError` (unreachable for 0–720, exhaustively tested).
 - Verification: `uv run --locked python -m unittest discover -s tests` with the external `UV_PROJECT_ENVIRONMENT` — 45 tests OK after review patches; `uv.lock` and `.venv` unchanged. App started on 127.0.0.1 (port 5057, debug off) for a manual check: 720 shows the FR-5 table, `delay=abc` returns 400 with no comparison.
+
+- 2026-12-09 code review: patches applied — new `format_minutes` (singular/plural) used for both delay texts in the template; `_fixed` now rounds through `round_half_up`. The Story 1.1 test that asserted "1 minutes" was corrected. 46 tests OK in the external `UV_PROJECT_ENVIRONMENT`; `uv.lock` and `.venv` unchanged.
 
 ## Spec Change Log
 

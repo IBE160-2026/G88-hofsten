@@ -5,6 +5,7 @@ from fractions import Fraction
 from voyageai.presentation.formatting import (
     format_cost,
     format_fuel,
+    format_minutes,
     format_number,
     format_speed,
     format_time,
@@ -25,6 +26,12 @@ class FormattingTests(unittest.TestCase):
         self.assertEqual(format_time(datetime(2026, 6, 3, 17, 59, 29, 999999)), "3 June 17:59")
         self.assertEqual(format_time(datetime(2026, 6, 3, 17, 59, 30)), "3 June 18:00")
         self.assertEqual(format_time(datetime(2026, 6, 3, 23, 59, 30)), "4 June 00:00")
+
+    def test_minutes_singular_and_plural(self):
+        self.assertEqual(format_minutes(0), "0 minutes")
+        self.assertEqual(format_minutes(1), "1 minute")
+        self.assertEqual(format_minutes(2), "2 minutes")
+        self.assertEqual(format_minutes(720), "720 minutes")
 
     def test_wait(self):
         self.assertEqual(format_wait(0), "0 hours")

@@ -20,6 +20,7 @@ from voyageai.application.open_sample import (
 from voyageai.presentation.formatting import (
     format_cost,
     format_fuel,
+    format_minutes,
     format_number,
     format_speed,
     format_time,
@@ -80,6 +81,7 @@ def dashboard():
             max_delay=MAX_DELAY_MINUTES,
             format_time=format_time,
             format_number=format_number,
+            format_minutes=format_minutes,
             format_speed=format_speed,
             format_wait=format_wait,
             format_fuel=format_fuel,

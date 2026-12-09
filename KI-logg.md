@@ -369,3 +369,49 @@ Jeg valgte å bruke alle patchene:
 **Kvalitetssikring:** Alle 20 tester besto med `UV_PROJECT_ENVIRONMENT` fra specen, og eksisterende `.venv` ble ikke brukt. KI kjørte den nye testen mot den gamle `__init__.py` og bekreftet at den feiler der, før den nye versjonen ble lagt tilbake. Frosset intent ble ikke endret. Story 1.1 er satt til `done` både i specen og i `sprint-status.yaml`.
 
 **Læring:** En test som bare leser kildeteksten, fanger ikke opp avhengigheter som lastes indirekte. Uavhengighet mellom lagene må testes ved å se hva som faktisk importeres. Review-agentene tok også opp igjen funn som var avvist før, så triagen må sjekkes mot den eksisterende loggen.
+
+### Dato: 09.12.2026 (BMAD Build Story 1.2)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5) med BMAD 6.12.0 `bmad-build`
+
+**Hva prøvde jeg å gjøre?**
+Lage spesifikasjon for og implementere Story 1.2: en side-ved-side-sammenligning av de tre faste fartsresponsene med ETA, ventetid ved kai, drivstoff og simulert kostnad.
+
+**Viktige promptutdrag:**
+> «Utarbeid spesifikasjonen og stopp ved obligatorisk godkjenningspunkt før implementering.»
+
+> «Behold spesifikasjonen samlet. Jeg godkjenner begge foreslåtte valg om standardvisning ved 0 minutters forsinkelse og oppdatering av testen fra Story 1.1.»
+
+**Hva foreslo KI og hva valgte jeg?**
+KI skrev specen ut fra PRD FR-3–FR-5 og arkitekturens AD-7, og regnet PRD-tallene for 12 timer for hånd før godkjenning. KI foreslo to valg som ville synes i resultatet: at startsiden viser sammenligningen ved 0 minutter, og at Story 1.1-testen som forbød ord som «scenario» og «fuel» på startsiden endres. Specen var litt over anbefalt lengde. KI anbefalte likevel å beholde den samlet, fordi delene ikke kan leveres hver for seg. Jeg godkjente alle tre.
+
+**Hvordan sjekket jeg det?**
+- KI kontrollerte diffen selv i stedet for å stole på subagentens rapport. Den sammenlignet 0-timers-tallene med PRD-tabellen (blant annet 40,293 t / USD 24 176,03 for 100/11 knop), og bekreftet at hver rad i I/O-matrisen har en test som faktisk kjørte.
+- Tre uavhengige review-subagenter ga totalt 19 funn. To ble rettet (testsvakheter), resten ble avvist med begrunnelse. De fleste avviste gjaldt feil i situasjoner koden ikke kan havne i med den faste prøvereisen.
+- 45/45 tester OK i det separate CPython 3.14.10-miljøet. `.venv` og `uv.lock` er urørt. Lokal commit `79e1296`, ingen push.
+- Jeg testet selv i nettleseren med 0, 360, 720 og 721 minutter, og alle fire testene besto. 721 ga rød feilmelding uten tabell.
+
+**Læring og utfordringer**
+- Story 1.1 hadde en test som sjekket at scenarioord *ikke* fantes på siden. Slike «ikke ennå»-tester må fanges opp i planleggingen av neste story, ellers feiler de uventet.
+- Tester som matcher HTML med eksakt innrykk er skjøre. Det ble rettet nå, siden Story 1.3 og 1.4 skal endre samme mal.
+
+**Oppfølging: kodegjennomgang med `bmad-code-review`**
+> «Gjennomfør separat bmad-code-review i full modus for Story 1.2 … Review-område: 6427586..79e1296 … presenter funnene for min vurdering.»
+
+> «Jeg velger alternativ 1 – gjennomfør begge rettelsene nå. Jeg godkjenner også at den utsatte grammatikkfeilen fra Story 1.1 rettes samtidig …»
+
+KI kjørte en full review av `6427586..79e1296` mot specen, med fire separate review-subagenter: Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor.
+- Verification Gap fant ingen manglende tester.
+- Acceptance Auditor fant ingen brudd på akseptansekriteriene, og regnet 0-, 6- og 12-timerstallene opp mot PRD FR-5.
+- Til sammen 21 rå funn. KI sjekket dem mot koden og testene og endte med 2 patch-funn, 1 utsatt og 18 avviste, alle med begrunnelse i specens `Review Findings`.
+- Eksempel på avvist funn: påstanden om at en test ikke ville fange venting på feil kaivindu. Den ble avvist fordi orakeltestene allerede låser ventetider som bruker det andre vinduet, for eksempel 360 min Keep 10 → 720 min venting.
+
+Patch-funnene:
+- Teksten over tabellen viste «1 minutes» ved 1 minutts forsinkelse.
+- Avrundingsformelen fantes to steder, slik at den testede `round_half_up` ikke ble brukt av formaterne.
+
+KI så at samme flertallsfeil fantes i Story 1.1s «Current delay» og meldte den som utsatt, ikke som patch, fordi den var eldre enn endringen. Jeg valgte å rette begge patchene og godkjente at Story 1.1-feilen ble rettet samtidig. Begge tekstene bruker nå `format_minutes`, og `_fixed` runder gjennom `round_half_up`.
+
+**Kvalitetssikring:** 46/46 tester OK i det eksterne `UV_PROJECT_ENVIRONMENT`. Det er én ny formateringstest, og dashboardtesten sjekker nå både «1 minute» og sammenligningsteksten. Rendering ble kontrollert for 0, 1 og 2 minutter. Den frosne delen av specen er uendret mot `HEAD`, og `.venv` og `uv.lock` er urørt. Story 1.2 er satt til `done` i specen og i `sprint-status.yaml`. Den utsatte posten i `deferred-work.md` er merket som løst.
+
+**Læring:** Story 1.1-testen sjekket den feilaktige teksten «1 minutes», så testen beskyttet feilen i stedet for å avdekke den. Grenseverdien 1 bør gi korrekt entall, ikke bare være en gyldig verdi.

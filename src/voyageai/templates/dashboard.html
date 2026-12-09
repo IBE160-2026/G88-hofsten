@@ -72,7 +72,7 @@
     </div>
     {% else %}
     <div class="result" aria-live="polite">
-      <p>Current delay: <strong data-testid="current-delay">{{ view.delay_minutes }} minutes</strong></p>
+      <p>Current delay: <strong data-testid="current-delay">{{ format_minutes(view.delay_minutes) }}</strong></p>
       <p>Affected departure from A: <strong data-testid="affected-departure">{{ format_time(view.departure_from_a) }}</strong></p>
     </div>
     {% endif %}
@@ -81,7 +81,7 @@
   {% if not error %}
   <section aria-labelledby="comparison-heading" data-testid="comparison">
     <h2 id="comparison-heading">Simulated comparison of the three responses</h2>
-    <p>Simulated results for a departure delay of <strong>{{ view.comparison.delay_minutes }} minutes</strong>.
+    <p>Simulated results for a departure delay of <strong>{{ format_minutes(view.comparison.delay_minutes) }}</strong>.
        Only the A-B speed differs; B-C stays at {{ format_speed(view.comparison.scenarios[0].bc_speed_knots) }} in all three responses.</p>
     <table>
       <caption>Simulated, illustrative figures for the current delay</caption>
