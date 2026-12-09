@@ -28,3 +28,26 @@ Forberede BMAD Story 1.1, «Open sample voyage and set departure delay», med in
 ### Åpne punkter
 - Clone-basert BMAD/Git-isolering er ikke godkjent; avklar enkleste kompatible review-strategi før implementering. Ikke opprett clone/worktree/branch uten godkjenning.
 - CPython 3.14.x mangler. Skaff runtime og få godkjenning for eventuell runtime-/dependency-installasjon før `uv sync --locked` og oppstartskontroll.
+
+## 2026-12-04 kl. 11:18 — Victoria Hofsten
+
+### Oppgave
+Sikre tidligere arbeid før Story 1.1, lagre to godkjente historiske dokumentendringer, og undersøke briefens personvern og BMADs håndtering av lokal Git-exclude uten å starte implementering.
+
+### Plan
+- Opprette privat backup, kontrollere innhold, lenker, Git og relevante metadata, og stoppe ved avvik.
+- Committe de to tidligere sesjonsloggene og `CLAUDE.md` separat etter full staged-diffkontroll, deretter pushe.
+- Kontrollere briefens addendum og beslutningshistorikk, samt dokumentere funn og uavklarte valg.
+
+### Resultat
+- Første `rsync -aEH`-kopiering feilet med `Permission denied` på et Git-objekt. Kildeobjektet var lesbart og identisk med den delvise kopien; `git fsck` bestod. Avgrenset dry-run ga exit 0 uten `-E`, men metadatafeil med `-E`. Opprinnelig feiloperasjon ble ikke fastslått. Den delvise kopien ble bevart.
+- Etter brukerens godkjenning opprettet `ditto` en ny privat kopi på `~/VoyageAI-sikkerhetskopi-2026-12-04_10-56-55/G88-hofsten`. Sammenligning viste 2 038 stier, 1 580 vanlige filer med identisk SHA-256 og tre identiske symlinkmål. Git-historikk og Git-status hadde identiske kontrollsummer; `git fsck` bestod med tre dangling blobs, ikke korrupte objekter.
+- Tre `.venv`-symlinker manglet `UF_HIDDEN` i kopien. Per-sti xattr-kontroll fant `com.apple.provenance` bare i kopien på 1 761 stier og endret `com.apple.quarantine`-verdi på 16 `.venv`-pakkemetadata-kataloger. Brukeren godkjente kopien som tilstrekkelig prosjektbackup med disse begrensningene. Kopien er ikke metadata-identisk eller testet ved faktisk gjenoppretting; den ligger på samme disk og beskytter ikke mot diskfeil. Ved gjenoppretting bør `.venv` opprettes på nytt og BMAD-snapshot rendres på nytt fra gjenopprettet prosjektrot. Tidligere kopier ble beholdt.
+- Etter full staged-diffkontroll ble de to historiske sesjonsloggene committet alene som `669040da46b92a8d3da1ec5079fd35e5648239d4`; `CLAUDE.md` ble committet alene som `05c4a895bce421d9696e2c75b99456b572568574`. Begge ble pushet, og GitHub `main` ble kontrollert på `05c4a895bce421d9696e2c75b99456b572568574`.
+- Briefens addendum og `.memlog.md` ble lest og sjekket for vanlige e-post-/nøkkelmønstre uten treff. Historikken inneholder navn og opplysninger om personlig bakgrunn; dette krever brukerens vurdering før eventuell publisering. Addendumets eksterne researchkilder er ikke etterprøvd i denne økten. Ingen av filene ble staged eller committet.
+- Installert BMAD 6.12.0 `bmad-build` Step 03/04 krever diff siden `baseline_commit`, inkludert usporede filer, men angir ikke konkret Git-kommando eller hva lokal exclude betyr for den faktiske diffen. En avgrenset Git-test kan teste `--exclude-standard`, men ikke alene bevise at intern BMAD-review er kompatibel. Ingen Git-exclude, BMAD-fil, story-spec eller status ble endret; ingen implementering eller avhengighetsinstallasjon ble startet.
+
+### Åpne punkter
+- Avklar BMAD/Git-isolering og verifiser faktisk intern review-diff før implementering; clone er ikke godkjent.
+- CPython 3.14.x mangler; eventuell runtime- og dependency-installasjon krever godkjenning.
+- Avklar publisering av brief-addendum og beslutningshistorikk etter vurdering av personvern og researchkilder.
