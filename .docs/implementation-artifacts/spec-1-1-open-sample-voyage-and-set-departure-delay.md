@@ -74,7 +74,7 @@ On first dashboard open, show a default delay of 0 minutes and the original depa
 
 ## Prerequisites & Change Safety
 
-Local clone at preparation: uv 0.13.8, system Python 3.9.6, and an installed uv-managed CPython 3.15.2; the clone has no `.venv`. Required CPython 3.14.x (`>=3.14,<3.15`), with 3.14.10 as the architecture's seed version, is not installed. Architecture recommends uv 0.13.9. Installing the runtime or project dependencies requires human approval; `uv sync --locked` and startup verification also require the story's manifest and lockfile.
+Local clone at preparation: uv 0.13.8 and system Python 3.9.6; the clone has no `.venv`. CPython 3.14.10 was installed and verified in the user's uv environment on 2026-12-09, with human approval; the supported project range remains `>=3.14,<3.15`. Architecture recommends uv 0.13.9. No project dependencies are installed; `uv sync --locked` and startup verification require the story's manifest and lockfile and approval for dependency installation.
 
 BMAD/Git: Work from the separate clone after human confirmation. The original project's protected files are recorded in a private manifest outside both worktrees. The clone has the required local BMAD files and a root-specific rendered snapshot; its `.git/info/exclude` contains only exact, root-anchored paths for the 36 copied setup files. Do not ignore new story files or omit untracked changes required by BMAD. The exclude mechanism's compatibility with the actual Build diff remains unverified.
 
