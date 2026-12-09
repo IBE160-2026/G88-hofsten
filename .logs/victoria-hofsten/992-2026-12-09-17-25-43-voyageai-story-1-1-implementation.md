@@ -27,3 +27,28 @@ Fortsette VoyageAI i Claude Code etter overgang fra GitHub Copilot: bekrefte BMA
 ### Åpne punkter
 - Kjør `bmad-code-review` på Story 1.1 i en ny økt; den setter `done` i sprint-status når ingen `patch`-funn eller funn med høy/middels alvorlighet står åpne.
 - Dokumenter oppstarts- og testkommandoer (med `UV_PROJECT_ENVIRONMENT`) i `README.md` før innlevering. Specen krevde det ikke.
+
+## 2026-12-09 kl. 18:10 — Victoria Hofsten
+
+### Oppgave
+Kjøre `bmad-code-review` på Story 1.1 (sprint-status `review`) mot specen, med baseline `65b3c07` og implementeringscommit `b0c142a`. Frosset intent er låst. Bruk `UV_PROJECT_ENVIRONMENT` fra specen og bevar `.venv`. Commit `KI-logg.md` sammen med review-endringene, uten push.
+
+### Plan
+- `bmad-code-review` steg 1–4 i full modus mot [Story 1.1-specen](../../.docs/implementation-artifacts/spec-1-1-open-sample-voyage-and-set-departure-delay.md), med `epic-1-context.md` som kontekst. Diff: `65b3c07..b0c142a`, 17 filer, +693/−9.
+- Fire parallelle review-lag: Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor. Deretter triage med verifisering mot koden og godkjenningspunkter hos brukeren.
+
+### Resultat
+- Alle fire lagene leverte, og ingen feilet. 17 funn ble triagert: 3 `patch`, 0 `decision-needed`, 0 `defer` og 13 avvist. Funnene står i specens `### Review Findings`.
+- Verifisert: importerer man domenemodulen, lastes også Flask via pakkens `__init__.py` (`'flask' in sys.modules` → `True`). Påstanden om at månedsnavn påvirkes av locale ble motbevist: med `LC_ALL=nb_NO.UTF-8` vises fortsatt «1 June 00:00».
+- Brukeren valgte å bruke alle patchene:
+  - Flask importeres nå inne i `create_app` ([`src/voyageai/__init__.py`](../../src/voyageai/__init__.py)).
+  - En ny test sjekker i en egen prosess at domene- og applikasjonslaget ikke laster Flask. Den feilet på den gamle `__init__.py` og består på den nye.
+  - Testtilfellene `0007` og `0720` er lagt til i `test_valid_delays`.
+  - Dashboardet har fått et `<main>`-landemerke.
+- `uv run --locked python -m unittest discover -s tests` ga 20/20 OK med `UV_PROJECT_ENVIRONMENT` fra specen; `.venv` er urørt. Den frosne delen av specen er verifisert identisk med `HEAD`.
+- Status: specen står som `done` og sprint-status 1-1 er satt til `done`, så avviket mellom spec og sprint-status er rettet.
+- Commit `cc8b776` (`fix: apply code review patches for Story 1.1`) inneholder kode, tester, spec, sprint-status og `KI-logg.md`. Ingen push.
+
+### Åpne punkter
+- Specens oppstartskommando i Verification mangler `--locked` og nevner ikke `UV_PROJECT_ENVIRONMENT`. Funnet ble avvist i reviewen fordi rettingen krever endring av specen under review; ta det med når oppstartskommandoen dokumenteres i README.
+- Dokumenter oppstarts- og testkommandoer i README (allerede ført i issues).
