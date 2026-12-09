@@ -58,6 +58,9 @@ class DashboardTests(unittest.TestCase):
             "360": (360, "1 June 06:00"),
             "719": (719, "1 June 11:59"),
             "720": (720, "1 June 12:00"),
+            # Zero-padded integers are valid and normalized (build triage BH4).
+            "0007": (7, "1 June 00:07"),
+            "0720": (720, "1 June 12:00"),
         }
         for raw, (minutes, departure) in cases.items():
             with self.subTest(raw=raw):

@@ -1,5 +1,7 @@
 import dataclasses
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 from datetime import datetime
 from fractions import Fraction
@@ -49,6 +51,16 @@ class SampleFixtureTests(unittest.TestCase):
         source = Path(module.__file__).read_text(encoding="utf-8")
         self.assertNotIn("import flask", source.lower())
         self.assertNotIn("from flask", source.lower())
+
+    def test_domain_and_application_do_not_load_flask(self):
+        code = (
+            "import sys\n"
+            "import voyageai.domain.sample_voyage\n"
+            "import voyageai.application.open_sample\n"
+            "assert 'flask' not in sys.modules, sorted(m for m in sys.modules if m.startswith('flask'))\n"
+        )
+        result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class AffectedDepartureTests(unittest.TestCase):

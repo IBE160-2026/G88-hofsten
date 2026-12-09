@@ -320,3 +320,52 @@ KI utarbeidet en privat forhåndsvisning med 269 eksakte, rotforankrede filregle
 Etter kontroll av forslagsfilens SHA-256 og det eksisterende filsettet la KI de 269 eksakte reglene til originalens lokale `.git/info/exclude`. Kontroll viste at alle godkjente filer matches og ti planlagte storybaner ikke er ignorert. Dette er Git-kontroll, ikke bevis på at den faktiske interne BMAD-diffen oppfyller kravet om usporede endringer. KI opprettet et separat miljø utenfor prosjektet med allerede installert CPython 3.14.10 og uten nettverk eller prosjektavhengigheter; originalens `.venv` ble kontrollert som Python 3.9.6. Den ikke-frosne specen angir miljøet via `UV_PROJECT_ENVIRONMENT`. Et oppdatert privat manifest dekker 1 598 beskyttede stier; mutable story-/loggdokumenter og Git-internals utenom exclude-filen er unntatt. Full BMAD-review, avhengighetsinstallasjon og implementering er fortsatt ikke startet.
 
 ---
+
+### Dato: 09.12.2026
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5) med BMAD 6.12.0 `bmad-build`
+
+**Overgang fra GitHub Copilot til Claude Code**
+Fra og med denne økten bruker jeg Claude Code i stedet for GitHub Copilot. Overleveringen skjedde gjennom prosjektets egne filer: `CLAUDE.md`, godkjent Story 1.1-spec, sesjonslogg og `issues.md`. Claude Code bekreftet først BMAD 6.12.0, `bmad-build`, HEAD og story-status uten å endre filer, og listet hvilke avhengigheter som trengte godkjenning. Samme BMAD-arbeidsflyt, kontrollpunkter og loggrutiner ble videreført.
+
+**Hva prøvde jeg å gjøre?**
+Implementere Story 1.1 (åpne prøvereisen og sette avgangsforsinkelse) gjennom ordinær `bmad-build`, med avtalte diffkontroller, testing og intern review.
+
+**Viktige promptutdrag:**
+> «Jeg godkjenner alle fire punktene: Flask 3.1.3 som eneste direkte prosjektavhengighet …, Flasks nødvendige transitive avhengigheter … Vis meg disse før installasjon.»
+
+> «Jeg godkjenner de presenterte pakkeversjonene og uv_build (>=0.13.8,<0.14) som byggeavhengighet. Behold prosjektstrukturen som angitt i den godkjente specen.»
+
+**Hva foreslo KI og hva valgte jeg?**
+For å overholde kravet om å se versjonene før installasjon lagde KI `pyproject.toml`, `.python-version` og `uv.lock` og stoppet før `uv sync`. KI påpekte at `uv_build` er en byggeavhengighet jeg ikke hadde godkjent eksplisitt, og at alternativet var å avvike fra specens `src/`-struktur. Jeg godkjente de låste versjonene (flask 3.1.3, werkzeug 3.1.9, jinja2 3.1.6, markupsafe 3.0.4, itsdangerous 2.2.0, click 8.5.1, blinker 1.9.0) og `uv_build`, og valgte å beholde specens struktur. Godkjenningen er ført i specens Implementation Notes. Jeg beholdt uv 0.13.8.
+
+En implementerings-subagent skrev koden ut fra specen. Tre uavhengige review-subagenter (Blind Hunter, Edge Case Hunter, Verification Gap) fant til sammen 13 forhold. KI vurderte hvert funn mot koden: to små feil ble rettet (manglende testsjekk av inputfeltet etter gyldig forsinkelse, og uklar feilmelding), resten ble avvist med begrunnelse i specens triage-logg. Eksempel: forslaget om å tvinge debug av i app-fabrikken ble avvist fordi Flask-CLI-en overstyrer `app.debug` fra miljøet uansett (flask/cli.py:369).
+
+**Hvordan sjekket jeg det?**
+- Før implementering: 1 598 beskyttede stier ble sjekket mot det private manifestet uten avvik, HEAD var `65b3c07…`, staging var tom og ingen storybaner var ignorert.
+- Etter implementering og før review: full diff mot baseline, med usporede filer, inneholdt bare story-filene. De 269 lokalt ekskluderte filene kom ikke med. Manifestet viste fortsatt null avvik, og eksisterende `.venv` (Python 3.9.6) var urørt.
+- `uv lock --check` og `uv sync --locked` i det separate miljøet bekreftet CPython 3.14.10 og Flask 3.1.3. Alle 19 unittest-tester besto, og alle radene i I/O-matrisen er dekket. Oppstartskommandoen ga «Debug mode: off» på 127.0.0.1:5000, og 720 minutter ga avgang 1 June 12:00.
+- Den frosne delen av specen ble sammenlignet med `HEAD` og var byte-identisk. Den stagede diffen ble kontrollert før den lokale commiten `b0c142a2634696768b9c964582b970583f95eeb5`. Ingen push.
+
+**Læring og utfordringer**
+- BMAD-arbeidsflyten sender storyen ordrett til subagenten. En brukerkontroll som «vis versjoner før installasjon» må derfor gjennomføres før overleveringen, ikke legges inn i den.
+- macOS AirPlay Receiver lytter også på port 5000. Manuell test bør bruke `http://127.0.0.1:5000/`, ikke `localhost`.
+
+**Oppfølging: kodegjennomgang med `bmad-code-review`**
+> «Kjør bmad-code-review på Story 1.1 … Frosset intent er låst. Commit KI-logg.md sammen med review-endringene. Ingen push.»
+
+KI kjørte en full review av diffen `65b3c07..b0c142a` mot specen. Fire separate review-subagenter (Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor) ga til sammen 17 funn. Flere av dem var gjentakelser av funn som allerede var avvist i build-reviewen. KI sjekket påstandene mot koden før de ble vurdert:
+- Importerer man domenemodulen, lastes også Flask, via pakkens `__init__.py`. Det ble bekreftet (`'flask' in sys.modules` gir `True`).
+- Påstanden om at månedsnavn påvirkes av locale ble motbevist: med `LC_ALL=nb_NO.UTF-8` vises fortsatt «1 June».
+
+Resultatet ble 3 patch-funn og 13 avviste funn, med begrunnelse i specens `Review Findings`. Funn som bare kunne rettes ved å endre specen, ble avvist etter workflowens regel.
+
+Jeg valgte å bruke alle patchene:
+- Flask importeres nå inne i `create_app`.
+- En ny test sjekker i en egen Python-prosess at domene- og applikasjonslaget ikke laster Flask.
+- Det er lagt til tester for `0007` og `0720`.
+- Dashboardet har fått et `<main>`-landemerke.
+
+**Kvalitetssikring:** Alle 20 tester besto med `UV_PROJECT_ENVIRONMENT` fra specen, og eksisterende `.venv` ble ikke brukt. KI kjørte den nye testen mot den gamle `__init__.py` og bekreftet at den feiler der, før den nye versjonen ble lagt tilbake. Frosset intent ble ikke endret. Story 1.1 er satt til `done` både i specen og i `sprint-status.yaml`.
+
+**Læring:** En test som bare leser kildeteksten, fanger ikke opp avhengigheter som lastes indirekte. Uavhengighet mellom lagene må testes ved å se hva som faktisk importeres. Review-agentene tok også opp igjen funn som var avvist før, så triagen må sjekkes mot den eksisterende loggen.

@@ -59,6 +59,30 @@ On first dashboard open, show a default delay of 0 minutes and the original depa
 - Given a valid delay is submitted, when the response is rendered, then both the current delay in minutes and affected departure at A are clearly identifiable.
 - Given CPython 3.14.x and a clean checkout, when `uv sync --locked` and the Architecture Spine run command are used, then the app starts on loopback with debug off.
 
+### Review Findings
+
+Code review 2026-12-09 (`bmad-code-review`, full mode, diff `65b3c07..b0c142a`; layers: Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor; none failed).
+
+- [x] [Review][Patch] `medium` Domain is not independent of Flask: `voyageai/__init__.py` imports Flask at module level, so `import voyageai.domain.sample_voyage` loads Flask (verified: `'flask' in sys.modules` is `True`); `test_domain_does_not_import_flask` checks only source text and cannot detect it [src/voyageai/__init__.py:5, tests/domain/test_voyage.py:45]
+- [x] [Review][Patch] `low` Zero-padded valid delays (`0720`, `0007`) are accepted by `parse_delay` but no test pins that behavior [tests/web/test_dashboard.py:55]
+- [x] [Review][Patch] `low` Dashboard has no `<main>` landmark [src/voyageai/templates/dashboard.html:16]
+
+Rejected:
+
+- `low` EC1 — Repeated `delay` params use the first value; reachable only by hand-crafted URLs, fix adds a branch (same as build triage EC1).
+- `low` EC2/BH4 — `FLASK_DEBUG=1` can enable debug via the Flask CLI; a factory guard would not hold (build triage EC2). Host/port come from the approved run command.
+- `false` EC3 — Locale-dependent month names: Python `strftime` uses the C locale unless `setlocale` is called; verified `LC_ALL=nb_NO.UTF-8` still renders `1 June 00:00`.
+- `low` (fix edits spec) EC4/BH1/AA3 — Spec `done` vs sprint `review`; resolved by this review's status sync.
+- `false` AA2/BH8 — Domain repeated-edit test can fail: a stateful `open_sample`/`affected_departure` would make the final 720 differ from the first; the web test also covers it. Test placement under `tests/domain` has no named harm.
+- `low` (fix edits spec) AA4/BH3 — AC1/AC4 runtime and test-run evidence not recorded in the spec; `uv run --locked python -m unittest discover -s tests` passed (19 tests) during this review.
+- `false` AA5 — `-0` rejection is conservative and tested; `0007` → 7 was triaged `false` in build review (valid input, not changed invalid input).
+- `low` (fix edits spec) BH2 — Build triage log does not mark VG1/BH10 as applied; code shows both applied.
+- `low` (fix edits spec) BH5 — Verification run command lacks `--locked`.
+- `false` BH7 — `721` and `-1` are fully covered (400, alert, no result) by `test_invalid_delays_show_error_and_no_result`; the separate test only checks the echo.
+- `false` BH9 — Two ways to pass the voyage: both read the same `SAMPLE_VOYAGE`, no diverging caller (build triage BH6).
+- `false` BH10 (rest) — Range hint is in the `<label>`, so it is the input's accessible name; `aria-live` on a full page load is inert, not misleading.
+- `low` (fix edits spec) BH11 — Implementation Note wording "created before dispatch" vs. baseline.
+
 ## Implementation Notes
 
 - `pyproject.toml` (Flask 3.1.3, `uv_build` backend), `.python-version` and `uv.lock` were created before dispatch. On 2026-12-09, after reviewing the lockfile, the user approved the locked versions (flask 3.1.3, werkzeug 3.1.9, jinja2 3.1.6, markupsafe 3.0.4, itsdangerous 2.2.0, click 8.5.1, blinker 1.9.0) and the `uv_build>=0.13.8,<0.14` build backend; do not re-resolve or add dependencies. Run every `uv` command with `UV_PROJECT_ENVIRONMENT` exported in the same shell invocation (see Verification) so uv never touches the existing `.venv`.

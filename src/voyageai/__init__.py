@@ -2,11 +2,20 @@
 
 from __future__ import annotations
 
-from flask import Flask
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from flask import Flask
 
 
 def create_app() -> Flask:
-    """Create the Flask app. Debug mode is left off (Flask's default)."""
+    """Create the Flask app. Debug mode is left off (Flask's default).
+
+    Flask is imported here, not at package level, so importing
+    ``voyageai.domain`` or ``voyageai.application`` never loads Flask.
+    """
+    from flask import Flask
+
     from voyageai.presentation.routes import bp
 
     app = Flask(__name__)
