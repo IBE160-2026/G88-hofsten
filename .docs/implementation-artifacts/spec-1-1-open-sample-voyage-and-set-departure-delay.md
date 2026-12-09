@@ -2,9 +2,10 @@
 title: 'Open sample voyage and set departure delay'
 type: 'feature'
 created: '2026-12-03'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
+baseline_commit: '65b3c07d226f39e3c3b3c01ce38fe2f9e14b5d0a'
 context:
   - '{project-root}/.docs/implementation-artifacts/epic-1-context.md'
 ---
@@ -46,11 +47,11 @@ On first dashboard open, show a default delay of 0 minutes and the original depa
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `pyproject.toml`, `.python-version`, `uv.lock` -- define the CPython 3.14.x/Flask 3.1.3 app and reproducible test environment.
-- [ ] `src/voyageai/domain/sample_voyage.py` -- solely own the immutable 600/300-nm A-B-C sample (10 knots; 1 June 00:00; B windows 3/4 June, 06:00-18:00) and pure current-delay departure calculation; no scenario calculations.
-- [ ] `src/voyageai/__init__.py`, `src/voyageai/application/open_sample.py` -- expose the app factory and coordinate the current sample request.
-- [ ] `src/voyageai/presentation/routes.py`, `src/voyageai/templates/dashboard.html` -- render the dashboard and validate/render current request or error without stored state.
-- [ ] `tests/domain/test_voyage.py`, `tests/web/test_dashboard.py` -- cover fixture, labels, I/O matrix, repeated edits, and Flask requests.
+- [x] `pyproject.toml`, `.python-version`, `uv.lock` -- define the CPython 3.14.x/Flask 3.1.3 app and reproducible test environment.
+- [x] `src/voyageai/domain/sample_voyage.py` -- solely own the immutable 600/300-nm A-B-C sample (10 knots; 1 June 00:00; B windows 3/4 June, 06:00-18:00) and pure current-delay departure calculation; no scenario calculations.
+- [x] `src/voyageai/__init__.py`, `src/voyageai/application/open_sample.py` -- expose the app factory and coordinate the current sample request.
+- [x] `src/voyageai/presentation/routes.py`, `src/voyageai/templates/dashboard.html` -- render the dashboard and validate/render current request or error without stored state.
+- [x] `tests/domain/test_voyage.py`, `tests/web/test_dashboard.py` -- cover fixture, labels, I/O matrix, repeated edits, and Flask requests.
 
 **Acceptance Criteria:**
 - Given the demo is started, when its dashboard is served, then Flask/Jinja runs at `127.0.0.1:5000`, debug is off, and no login is required.
@@ -59,6 +60,8 @@ On first dashboard open, show a default delay of 0 minutes and the original depa
 - Given CPython 3.14.x and a clean checkout, when `uv sync --locked` and the Architecture Spine run command are used, then the app starts on loopback with debug off.
 
 ## Implementation Notes
+
+- `pyproject.toml` (Flask 3.1.3, `uv_build` backend), `.python-version` and `uv.lock` were created before dispatch. On 2026-12-09, after reviewing the lockfile, the user approved the locked versions (flask 3.1.3, werkzeug 3.1.9, jinja2 3.1.6, markupsafe 3.0.4, itsdangerous 2.2.0, click 8.5.1, blinker 1.9.0) and the `uv_build>=0.13.8,<0.14` build backend; do not re-resolve or add dependencies. Run every `uv` command with `UV_PROJECT_ENVIRONMENT` exported in the same shell invocation (see Verification) so uv never touches the existing `.venv`.
 
 ## Spec Change Log
 
@@ -71,6 +74,21 @@ On first dashboard open, show a default delay of 0 minutes and the original depa
 - `low` R3/R4 — Named domain module; made PRD and AD-1/2/3 constraints explicit.
 - `low` re-review — Specified clone inputs and local excludes; original tree stays untouched.
 - `false` final re-review — Login-free access is already required by the first system AC (`no login is required`), matching Story 1.1's `without an account or login` criterion; no change needed.
+
+Build review, iteration 0 (2026-12-09):
+
+- `low` (patch) VG1 — Valid non-default delay echo in the input (`value="360"`) is not asserted; `test_valid_delays`/`test_repeated_edits` only read result spans. Add the assertion to the shared result helper.
+- `low` (patch) BH10 — `DELAY_ERROR` says "larger values" without a reference point; first sentence states 0–720, but direct wording fix ("values above 720") is trivial.
+- `low` (rejected) EC1/BH5 — `?delay=360&delay=abc` uses the first value. Only reachable by hand-crafted URLs (the form submits one field); fix adds a branch.
+- `low` (rejected) EC2/BH3 — `FLASK_DEBUG=1` would enable debug. Flask CLI `load_app` overrides `app.debug` from the environment (flask/cli.py:369), so a factory guard would not hold; the approved run command was verified with "Debug mode: off". README run docs are not required by this spec.
+- `false` BH1 — Spec `in-review` vs sprint `in-progress` is the workflow's intended sequence; Step 05 syncs sprint status to `review`.
+- `false` BH2 — Recording test runs in the spec is not a defect in the change; fix would edit this build's spec.
+- `false` BH4 — `0007` is a valid integer (7), not invalid input; the no-silent-change rule applies to invalid input only.
+- `false` BH5 (rest) — `"360\n"` and full-width digits are rejected by `re.fullmatch(r"[0-9]+")`; unrelated params without `delay` take the default branch.
+- `false` BH6 — Range check uses the shared domain constants, so the layers cannot diverge; no named harm from the unused `view.voyage` field.
+- `low` (rejected) BH7 — Locale-dependent `%B`: nothing in the app calls `setlocale`; fix adds a month table.
+- `false` BH8 — `format_number` float branch is unreachable with the immutable integer fixture.
+- `false` BH9 — `open_sample.py` imports only the domain (no Flask/presentation); no violated dependency direction exists.
 
 ## Prerequisites & Change Safety
 

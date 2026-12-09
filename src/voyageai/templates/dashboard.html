@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoyageAI – sample voyage</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    .notice { border: 2px solid #555; padding: 0.75rem 1rem; margin-bottom: 1.5rem; }
+    .error { border: 2px solid #a00; padding: 0.75rem 1rem; }
+    table { border-collapse: collapse; margin-bottom: 1rem; }
+    th, td { border: 1px solid #999; padding: 0.3rem 0.6rem; text-align: left; }
+    .result { border: 2px solid #333; padding: 0.75rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>VoyageAI – sample voyage A-B-C</h1>
+
+  <section class="notice" aria-label="Data and validation notice">
+    <p><strong>Simulated data:</strong> this voyage is a simulated, illustrative sample. It is not live voyage data.</p>
+    <p><strong>Unvalidated needs:</strong> planner needs have not been validated. This is a local demonstration, not an operational planning tool.</p>
+  </section>
+
+  <section aria-labelledby="route-heading">
+    <h2 id="route-heading">Approved route</h2>
+    <p>Route: {{ voyage.route | join(" → ") }}</p>
+    <p>Scheduled departure from A: <strong>{{ format_time(voyage.scheduled_departure) }}</strong></p>
+
+    <h3>Planned legs</h3>
+    <table>
+      <thead><tr><th scope="col">Leg</th><th scope="col">Distance (nm)</th><th scope="col">Planned speed (knots)</th></tr></thead>
+      <tbody>
+        {% for leg in voyage.legs %}
+        <tr>
+          <td>{{ leg.origin }}-{{ leg.destination }}</td>
+          <td>{{ format_number(leg.distance_nm) }}</td>
+          <td>{{ format_number(leg.planned_speed_knots) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3>Berth windows</h3>
+    <table>
+      <thead><tr><th scope="col">Port</th><th scope="col">Opens (inclusive)</th><th scope="col">Closes (exclusive)</th></tr></thead>
+      <tbody>
+        {% for window in voyage.berth_windows %}
+        <tr>
+          <td>{{ window.port }}</td>
+          <td>{{ format_time(window.opens) }}</td>
+          <td>{{ format_time(window.closes) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="delay-heading">
+    <h2 id="delay-heading">Departure delay</h2>
+    <form method="get" action="{{ url_for('dashboard.dashboard') }}" novalidate>
+      <label for="delay">Delay at A (whole minutes, {{ min_delay }}–{{ max_delay }})</label>
+      <input id="delay" name="delay" type="text" inputmode="numeric" value="{{ field_value }}"
+             {% if error %}aria-invalid="true" aria-describedby="delay-error"{% endif %}>
+      <button type="submit">Apply delay</button>
+    </form>
+
+    {% if error %}
+    <div class="error" id="delay-error" role="alert">
+      <p><strong>Invalid delay:</strong> {{ error }}</p>
+      <p>No result is shown for this value.</p>
+    </div>
+    {% else %}
+    <div class="result" aria-live="polite">
+      <p>Current delay: <strong data-testid="current-delay">{{ view.delay_minutes }} minutes</strong></p>
+      <p>Affected departure from A: <strong data-testid="affected-departure">{{ format_time(view.departure_from_a) }}</strong></p>
+    </div>
+    {% endif %}
+  </section>
+</body>
+</html>

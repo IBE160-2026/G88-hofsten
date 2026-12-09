@@ -1,0 +1,91 @@
+import dataclasses
+from pathlib import Path
+import unittest
+from datetime import datetime
+from fractions import Fraction
+
+from voyageai.application.open_sample import open_sample
+from voyageai.domain.sample_voyage import (
+    MAX_DELAY_MINUTES,
+    MIN_DELAY_MINUTES,
+    SAMPLE_VOYAGE,
+    affected_departure,
+)
+
+
+class SampleFixtureTests(unittest.TestCase):
+    def test_route_and_legs(self):
+        self.assertEqual(SAMPLE_VOYAGE.route, ("A", "B", "C"))
+        ab, bc = SAMPLE_VOYAGE.legs
+        self.assertEqual((ab.origin, ab.destination), ("A", "B"))
+        self.assertEqual(ab.distance_nm, Fraction(600))
+        self.assertEqual(ab.planned_speed_knots, Fraction(10))
+        self.assertEqual((bc.origin, bc.destination), ("B", "C"))
+        self.assertEqual(bc.distance_nm, Fraction(300))
+        self.assertEqual(bc.planned_speed_knots, Fraction(10))
+
+    def test_schedule_and_windows(self):
+        departure = SAMPLE_VOYAGE.scheduled_departure
+        self.assertEqual((departure.month, departure.day, departure.hour, departure.minute), (6, 1, 0, 0))
+        self.assertIsNone(departure.tzinfo)
+        windows = [
+            (w.port, w.opens.month, w.opens.day, w.opens.hour, w.closes.day, w.closes.hour)
+            for w in SAMPLE_VOYAGE.berth_windows
+        ]
+        self.assertEqual(windows, [("B", 6, 3, 6, 3, 18), ("B", 6, 4, 6, 4, 18)])
+
+    def test_fixture_is_immutable(self):
+        with self.assertRaises(dataclasses.FrozenInstanceError):
+            SAMPLE_VOYAGE.scheduled_departure = datetime(2026, 6, 2)
+        with self.assertRaises(dataclasses.FrozenInstanceError):
+            SAMPLE_VOYAGE.legs[0].planned_speed_knots = Fraction(12)
+        self.assertIsInstance(SAMPLE_VOYAGE.legs, tuple)
+        self.assertIsInstance(SAMPLE_VOYAGE.berth_windows, tuple)
+
+    def test_domain_does_not_import_flask(self):
+        import voyageai.domain.sample_voyage as module
+
+        self.assertNotIn("flask", vars(module))
+        source = Path(module.__file__).read_text(encoding="utf-8")
+        self.assertNotIn("import flask", source.lower())
+        self.assertNotIn("from flask", source.lower())
+
+
+class AffectedDepartureTests(unittest.TestCase):
+    def test_zero_delay_is_original_departure(self):
+        self.assertEqual(affected_departure(0), SAMPLE_VOYAGE.scheduled_departure)
+
+    def test_valid_delays(self):
+        base = SAMPLE_VOYAGE.scheduled_departure
+        self.assertEqual(affected_departure(1), base.replace(minute=1))
+        self.assertEqual(affected_departure(360), base.replace(hour=6))
+        self.assertEqual(affected_departure(720), base.replace(hour=12))
+
+    def test_bounds(self):
+        self.assertEqual(MIN_DELAY_MINUTES, 0)
+        self.assertEqual(MAX_DELAY_MINUTES, 720)
+
+    def test_invalid_delays_raise_and_are_not_clamped(self):
+        for bad in (-1, 721, 10_000, 1.5, 360.0, float("inf"), float("nan"), "360", None, True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    affected_departure(bad)
+
+    def test_repeated_edits_do_not_accumulate(self):
+        first = open_sample(720)
+        for delay in (360, 0):
+            open_sample(delay)
+        final = open_sample(720)
+        self.assertEqual(final.delay_minutes, first.delay_minutes)
+        self.assertEqual(final.departure_from_a, first.departure_from_a)
+        self.assertEqual(SAMPLE_VOYAGE.scheduled_departure.hour, 0)
+
+    def test_open_sample_default_is_zero(self):
+        view = open_sample()
+        self.assertEqual(view.delay_minutes, 0)
+        self.assertEqual(view.departure_from_a, SAMPLE_VOYAGE.scheduled_departure)
+        self.assertIs(view.voyage, SAMPLE_VOYAGE)
+
+
+if __name__ == "__main__":
+    unittest.main()
