@@ -459,3 +459,48 @@ Lage og godkjenne spesifikasjonen for Story 1.3: en deterministisk anbefaling og
 **Læring og utfordringer**
 - En betinget beslutning («A, forutsatt at …») må kontrolleres mot kildekravene. Her viste kontrollen at vilkåret ikke holdt, og det endret valget.
 - Den installerte BMAD-versjonen er ikke den pensum beskriver. Forskjellen må dokumenteres og håndteres med eksplisitte valg i specen, fordi implementeringsagenten bare leser specen.
+
+---
+
+### Dato: 10.12.2026 (BMAD Build Story 1.3 – implementering)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5) med BMAD 6.12.0 `bmad-build`
+
+**Hva prøvde jeg å gjøre?**
+Implementere den godkjente Story 1.3-specen i en egen økt. Specen krevde eksplisitt TDD, dokumenterte testresultater, full regresjon og beskyttelse av den frosne delen. Økten skulle stoppe etter innebygd review, slik at jeg kunne teste manuelt i nettleseren før separat code review.
+
+**Viktige promptutdrag:**
+> «Bruk den installerte bmad-build-workflowen i BMAD 6.12.0 til å implementere Story 1.3. Følg den godkjente spesifikasjonen, inkludert eksplisitt Red–Green–Refactor, dokumentasjon av observerte testresultater, full regresjonstesting og beskyttelse av frozen intent.»
+
+> «Stopp etter implementering, innebygd review og presentasjon av resultatene, slik at jeg kan gjennomføre den manuelle nettlesertesten.»
+
+**Hva foreslo KI og hva valgte jeg?**
+- KI ga implementeringen til en subagent uten tidligere kontekst, som bare leste specen. Etterpå kontrollerte KI selv diffen, kjørte hele testsuiten og sjekket at hver rad i I/O-matrisen hadde en test som faktisk kjørte. Den stolte ikke på subagentens egen rapport.
+- Tre uavhengige review-subagenter (Blind Hunter, Edge Case Hunter og Verification Gap) fant 16 funn i første runde.
+  - Hovedfunnet kom fra to av lagene: ved 360–719 minutter nevnte den regelbaserte forklaringen aldri «Keep 10 knots». Det scenariet er kvalifisert, kommer fram samtidig med det valgte Reduce og koster mer (USD 27 300,00 ved 360).
+  - Koden fulgte det godkjente golden-eksempelet nøyaktig, så feilen lå i specens Design Notes og ikke i koden.
+  - KI la fram to valg: rette Design Notes og bygge koden på nytt, eller beholde teksten slik den var godkjent. KI anbefalte å rette.
+- Jeg valgte å endre Design Notes og bygge koden på nytt.
+  - KI la til en setning for kvalifiserte scenarier med samme ankomsttid og et nytt golden-eksempel for 360 minutter. Hver endring og alt som skulle beholdes ble ført i specens Spec Change Log.
+  - KI reverterte koden til utgangspunktet og lot en ny subagent bygge den på nytt med TDD. Fire små rettelser fra første review ble tatt med.
+  - Den frosne delen av specen ble ikke endret.
+- Andre review-runde ga 12 nye funn. Alle ble avvist med begrunnelse i specens Review Triage Log. De fleste gjaldt situasjoner den faste prøvereisen ikke kan havne i, eller forhold som hører til Story 1.4 (tidsavbrudd og logging for live-AI-porten).
+- KI satte ikke specen til `done`, selv om workflowen gjør det i siste steg. Den frosne prosessbeslutningen krever manuell test og separat `bmad-code-review` først. Specen står derfor som `in-review` og sprint-status som `review`.
+
+**Hvordan sjekket jeg det?**
+- TDD: specen viser seks sykluser med observert Red og Green, og med kommandoer, antall tester og årsak til hver feil. En syklus passerte med en gang, fordi modulen allerede fantes. For å se at testen faktisk kunne feile, la subagenten midlertidig inn en Flask-import.
+- KI sjekket mot avledede tall ved å legge inn et påfunnet «(USD 10,275.00 more)» i malen. Da feilet 11 tester, og endringen ble fjernet igjen.
+- Full regresjon: 104/104 tester OK (46 eksisterende + 58 nye) i det eksterne CPython 3.14.10-miljøet. `uv.lock`, `pyproject.toml` og `.venv` er urørt.
+- Lokal commit `e22ff57`, ingen push.
+- Jeg testet selv i nettleseren, og alle fem kontrollene besto:
+  - 0 og 359 minutter: Keep 10 knots og regelbasert fallback.
+  - 360 minutter: Reduce og regelbasert fallback, der Keep omtales som et dyrere alternativ med samme ankomsttid.
+  - 720 minutter: Reduce og riktig merket forhåndsdefinert mock.
+  - −1: tydelig feilmelding uten sammenligning, anbefaling eller forklaring.
+- Jeg kontrollerte også at forklaringene stemmer med tabellverdiene, og at applikasjonen fungerer normalt igjen etter ugyldig input.
+
+**Læring og utfordringer**
+- Et golden-eksempel som gjelder én forsinkelse (0 minutter), kan skjule hull ved andre forsinkelser. Det var review-laget som fant at «Keep 10 knots» manglet fra 360 minutter og oppover, ikke testene, fordi testene sjekket nettopp det eksempelet.
+- Når feilen ligger i specen, ber workflowen om å revertere koden og bygge den på nytt i stedet for å lappe den. Det kostet en runde ekstra, men den nye koden kom ut med 9 flere tester, og specen beskriver nå atferden som faktisk er bygget.
+- Workflowens siste steg (sette specen til `done`) kom i konflikt med en frosset prosessbeslutning. Den frosne beslutningen må da gå foran.
+- Et språklig forbedringspunkt («arriving at C no later», uten «than the reference») ble ikke rettet, fordi rettingen krever en endring i specen. Det tas opp i separat code review.

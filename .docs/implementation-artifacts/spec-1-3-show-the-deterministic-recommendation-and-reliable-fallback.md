@@ -142,6 +142,17 @@ Same command ("suite") as iteration 0. Iteration 0 code was not present at start
 - **Final:** suite → 104 tests, OK (46 pre-existing + 58 new). `uv.lock` and `.venv` unchanged. Flask run on `--host 127.0.0.1` (port 5000 gave no response locally, so 5055 used): "Debug mode: off"; `/` and `?delay=0`/`359` → 200, `keep_10`, rule-based label; `?delay=360` → 200, `reduce_100_11`, rule-based; `?delay=720` → 200, `reduce_100_11`, mock label; `?delay=abc` → 400, no recommendation.
 - **Design choices:** separate "Policy-selected scenario: <label>" line (label looked up from `recommendation.selected_id`, `data-scenario-id`) for both sources, and the rule-based text repeats it as its bold first sentence per the golden examples. `FallbackExplanation.label` is a property returning `source.value`. Sentence groups are in PRD order within each group. Rule-based wording lives in the template (formatters only); the mock headline is rendered bold, as in the source.
 
+### Manual browser test (user, 2026-12-10)
+
+All five manual checks from Verification passed, run by the user in a browser:
+- 0 minutes: Keep 10 knots selected; correct rule-based fallback.
+- 359 minutes: Keep 10 knots selected; correct rule-based fallback.
+- 360 minutes: Reduce to 100/11 knots on A–B selected; correct rule-based fallback, including Keep 10 knots as a costlier alternative with the same arrival time.
+- 720 minutes: Reduce to 100/11 knots on A–B selected; correctly labelled predefined mock.
+- Invalid value (-1): clear error message; no comparison, recommendation or explanation.
+
+The user also checked that the explanations match the table values and that the app works normally again after invalid input. No new functional defects were observed. The wording point "arriving at C no later" (missing "than the reference") is kept for the separate `bmad-code-review`. Story stays `in-review` (sprint-status `review`) until that review.
+
 ## Spec Change Log
 
 - **2026-12-10, review loop 1 (bad_spec, user-approved).** Trigger: edge-case and blind review found that at delays 360–719 the rule-based text never mentions the eligible "Keep 10 knots" (same ETA C as the selected Reduce, higher cost, e.g. USD 27,300.00 at 360), so the main cost trade-off against the reference is unstated. Root cause: Design Notes defined sentences only for earlier-costlier and ineligible scenarios. Amended: Design Notes (every eligible non-selected scenario mentioned once; same-time and later-eligible sentence forms; 360 golden example) and the `FallbackExplanation` task (add same-time-costlier and later-eligible groups). Known-bad state avoided: a rule-based explanation that claims the lowest cost without naming an eligible costlier alternative. Frozen intent unchanged.
