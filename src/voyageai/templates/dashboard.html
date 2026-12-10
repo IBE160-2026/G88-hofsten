@@ -133,7 +133,7 @@
       {% else %}
       <p><strong>Policy-selected scenario: {{ e.selected.label }}.</strong>
         Using “{{ e.reference.label }}” as the ETA-at-C reference ({{ format_time(e.reference.eta_c) }}),
-        VoyageAI's predefined priority rule considers only scenarios arriving at C no later,
+        VoyageAI's predefined priority rule considers only scenarios arriving at C no later than the reference,
         then chooses the lowest unrounded simulated fuel cost, breaking any tie by earliest ETA at C.
         {{ e.selected.label }} arrives at C at {{ format_time(e.selected.eta_c) }}
         after a berth wait at B of {{ format_wait(e.selected.berth_wait_minutes) }},

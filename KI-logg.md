@@ -504,3 +504,45 @@ Implementere den godkjente Story 1.3-specen i en egen økt. Specen krevde ekspli
 - Når feilen ligger i specen, ber workflowen om å revertere koden og bygge den på nytt i stedet for å lappe den. Det kostet en runde ekstra, men den nye koden kom ut med 9 flere tester, og specen beskriver nå atferden som faktisk er bygget.
 - Workflowens siste steg (sette specen til `done`) kom i konflikt med en frosset prosessbeslutning. Den frosne beslutningen må da gå foran.
 - Et språklig forbedringspunkt («arriving at C no later», uten «than the reference») ble ikke rettet, fordi rettingen krever en endring i specen. Det tas opp i separat code review.
+
+---
+
+### Dato: 10.12.2026 (BMAD Code Review Story 1.3 og publisering)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5) med BMAD 6.12.0 `bmad-code-review`
+
+**Hva prøvde jeg å gjøre?**
+Gjennomføre en separat, fullstendig kodegjennomgang av Story 1.3 før `done`. Jeg ville kontrollere samsvar med spec, PRD og arkitektur, akseptansekriteriene, den deterministiske policyen, feilhåndtering, testdekning, den dokumenterte TDD-prosessen og beskyttelsen av den frosne delen av specen. Jeg ville også vurdere det åpne språkpunktet «arriving at C no later», og til slutt publisere Story 1.3.
+
+**Viktige promptutdrag:**
+> «Bruk den installerte bmad-code-review-workflowen i BMAD 6.12.0 til å gjennomføre en separat, fullstendig kodegjennomgang av Story 1.3. […] Vurder også det åpne språkpunktet i issues.md om formuleringen «arriving at C no later than the reference».»
+
+> «Jeg godkjenner den anbefalte språklige presiseringen og flyttingen av utviklernotatet ut av blockquoten. Jeg godkjenner også begge foreslåtte patches i testene. […] Kontroller at den forbedrede tallsjekken faktisk avviser tall som ikke finnes i tabellen.»
+
+**Hva foreslo KI og hva valgte jeg?**
+- Review-området var `5319485..e22ff57`, fra specens baseline til implementeringscommiten. Commitene etter det inneholdt bare logger. Jeg godkjente avgrensningen ved sjekkpunktet.
+- Fire uavhengige review-subagenter kjørte parallelt: Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor.
+  - Acceptance Auditor fant ingen brudd på akseptansekriterier, I/O-matrisen eller Always/Never-reglene.
+  - Verification Gap fant ingen manglende tester.
+- Av 27 rå funn ble 1 en beslutning for meg, 2 ble patcher og 24 ble avvist med begrunnelse.
+  - KI kjørte alle 721 forsinkelser fra 0 til 720. Det viste at flere kantpåstander ikke kan inntreffe med den faste prøvereisen, for eksempel like avrundede verdier og et ikke-kvalifisert scenario som er dyrere enn det valgte.
+- **Beslutning om språkpunktet:** PRD FR-7 sier «no later than that reference», mens den godkjente teksten bare sa «no later». KI anbefalte å presisere ordlyden. Fordi det krevde en redaksjonell endring i de godkjente golden-eksemplene, la KI det fram som en beslutning og gjorde ikke endringen selv. Jeg valgte presiseringen.
+- **Utviklernotatet:** KI pekte på at et utviklernotat ved en feil var havnet inne i golden-eksempelet for 360 under KI-ens egen endring i forrige økt. Jeg godkjente at det ble flyttet ut.
+- **Patcher jeg godkjente:**
+  - Tallsjekken i webtestene ble endret fra delstreng-treff til sammenligning med hele tall i tabellcellene.
+  - En misvisende testkommentar ble rettet.
+
+**Hvordan sjekket jeg det?**
+- **Red–Green for ordlyden:** Golden-testene ble endret først og ga 4 feil med den gamle malen. Etter endringen i malen passerte alle 104.
+- **Mutasjonssjekk av tallsjekken:** KI la midlertidig inn «It compared 7 options.» i forklaringen.
+  - Den gamle sjekken passerte, fordi «7» finnes inni for eksempel 37,275.00.
+  - Den nye sjekken feilet på alle 7 forsinkelsene som testes.
+  - Et første forsøk med «3» passerte også den nye sjekken. Det er riktig, fordi «3 June» står i tabellen. Mutasjonen ble deretter fjernet.
+- **Full regresjon:** 104/104 OK. Den frosne delen av specen er uendret (kontrollert mot diff). Beregningsmodellen, `uv.lock` og `pyproject.toml` er urørt.
+- Endringene er ført i specens Review Findings, Spec Change Log og Review Triage Log. Story 1.3 er satt til `done` i specen og i `sprint-status.yaml`.
+- **Publisering:** Jeg godkjente at de lokale commitene ble pushet til GitHub. KI skulle først kontrollere hvilke filer som går ut, sjekke dem mot ignore- og exclude-reglene og lete etter hemmeligheter. Push og synkroniseringskontroll er dokumentert i sesjonsloggen.
+
+**Læring og utfordringer**
+- En test som sjekker om et tall finnes ved å lete etter det som delstreng, kan virke streng uten å være det. Mutasjonssjekken viste forskjellen konkret.
+- Mutasjonen må velges med omhu. «3» var et dårlig testtall fordi det finnes i tabellen som dato.
+- Noen funn kan bare rettes ved å endre en godkjent spec. Da må KI legge fram valget for meg i stedet for å rette selv, selv når rettingen er liten og ikke endrer kravene.

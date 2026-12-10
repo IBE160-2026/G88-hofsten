@@ -2,7 +2,7 @@
 title: 'Show the deterministic recommendation and reliable fallback'
 type: 'feature'
 created: '2026-12-10'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 baseline_commit: '53194857b239d8b2ee5385f8cc23f23b9992ef05'
@@ -79,11 +79,39 @@ context:
 - Given the domain is imported without Flask, when tests call `recommend`, then `flask` is not loaded.
 - Given implementation is complete, when Implementation Notes are read, then each TDD cycle shows an observed Red and Green result, and the final full-suite run passes.
 
+### Review Findings
+
+Code review 2026-12-10 (`bmad-code-review`, full mode; range `53194857b239d8b2ee5385f8cc23f23b9992ef05..e22ff571f6637732fbfcf0c5cf90b438c74b9dfc`; layers: Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor — none failed). Acceptance Auditor: no AC, matrix, Always or Never violation. Verification Gap: no gaps. 27 raw findings → 1 decision-needed, 2 patch, 0 defer, 24 rejected.
+
+- [x] [Review][Decision] Rule-based sentence "considers only scenarios arriving at C no later" has no comparator — PRD FR-7 (`prd.md:193`) reads "no later than that reference"; the code matches both approved golden examples verbatim, so changing it means amending the Design Notes golden examples (0 and 360), the template sentence and `GOLDEN_0`/`GOLDEN_360` together (e.g. "… arriving at C no later than the reference, …"). Low severity; met on every rule-based page (0–719). Raised by Acceptance Auditor and the open item in `issues.md`. **Resolved 2026-12-10 (user approved option 1):** wording changed in template, both golden examples and `GOLDEN_0`/`GOLDEN_360`; developer note moved out of the 360 blockquote. See Spec Change Log.
+- [x] [Review][Patch] Number-provenance check uses substring match on joined table text [tests/web/test_recommendation_view.py:213] — short or bare numbers (e.g. a derived "6" or "18") pass if they occur anywhere in any cell; compare each `NUMBER` token against the set of `NUMBER` tokens found in the table cells.
+- [x] [Review][Patch] Wrong comment in `test_later_eligible_group` [tests/application/test_explanation.py] — says Reduce is "equal to reference", but the test sets Reduce 2 h earlier than the reference; and Increase (1 h earlier) is later than the selected scenario, not "later" in general. Correct the comment.
+
+**Rejected**
+- (BH-1, VG-other, AA-1) Developer note "`FallbackExplanation` holds `ScenarioResult`s …" ended up inside the 360 golden blockquote — low, real (introduced by the loop-1 Design Notes amendment); fix edits the spec under review → rejected by rule; can be corrected editorially together with the Decision above if approved.
+- (BH-2) Code Map/task list omit new files — fix edits the spec under review.
+- (BH-3) No closing review state; `in-review` vs `review` — false: BMAD uses spec `in-review` / sprint `review` by design; this review sets the final state.
+- (BH-4) Implementation Notes heading levels / iteration-0 note outdated — fix edits the spec under review; iteration 0 is labelled reverted.
+- (BH-5) "is also eligible but arrives later" sentence never rendered in a test — false: `later_eligible` is empty for every delay 0–720 (checked 721 delays); unreachable on any page.
+- (BH-6) Untested validation branches / check order in `fallback_explanation` — false: inputs come from `recommend` over the same comparison; the branches are unreachable.
+- (BH-8) `_Section` test parser miscounts depth on void tags — low: latent (no void tag inside parsed sections); fix adds a guard; not met in everyday use.
+- (BH-10) Template re-looks-up the selected label — false (carried #23): unknown id raises in `fallback_explanation` before render.
+- (BH-11) Duplicated test fixtures/constants — low (carried #26): a PRD path rename fails loudly in both files; refactor-sized fix.
+- (BH-12) `test_holds_scenario_results_not_strings` skips `selected`/`reference` — false: a string there breaks `e.selected.label` and every web golden test.
+- (BH-13) `.explanation` CSS duplicates `.result` — false: no named harm; independent styling is acceptable.
+- (EC-14/15/16) `fallback_explanation` does not re-validate later-cheaper, ineligible ETA or `reference_id` — false (carried #19): guaranteed by `recommend`; unreachable.
+- (EC-17, AA-4) Mock chosen by delay alone — false (carried #17): 720 table values equal the mock; selection at 720 is tested; spec says mock iff 720.
+- (EC-18) "arrives earlier"/"higher" with identical rounded values — false: no display collision on any of 721 delays.
+- (EC-19) "although its … cost is" when ineligible is not cheaper — false: every ineligible scenario is cheaper than the selected one on all 721 delays.
+- (EC-20) `StopIteration` without `keep_10` — false (carried #18): unreachable.
+- (EC-21/22) No timeout / no logging around `port.explain` — false (carried #20): no port wired in 1.3; finite deadlines are the Story 1.4 handoff.
+- (AA-3) Selected scenario stated twice — false: both the Task line and the golden example require it.
+
 ## Design Notes
 
 Rule-based golden example (delay 0; values come from the result objects):
 > **Rule-based fallback — not a live AI explanation**
-> **Policy-selected scenario: Keep 10 knots.** Using “Keep 10 knots” as the ETA-at-C reference (5 June 06:00), VoyageAI's predefined priority rule considers only scenarios arriving at C no later, then chooses the lowest unrounded simulated fuel cost, breaking any tie by earliest ETA at C. Keep 10 knots arrives at C at 5 June 06:00 after a berth wait at B of 0 hours, with a simulated fuel cost of USD 27,000.00. Increase to 12.5 knots arrives earlier, at 5 June 00:00, but has a higher simulated fuel cost of USD 37,275.00. Reduce to 100/11 knots on A–B is not eligible: it arrives at 6 June 00:00, later than the reference, although its simulated fuel cost is USD 24,176.03.
+> **Policy-selected scenario: Keep 10 knots.** Using “Keep 10 knots” as the ETA-at-C reference (5 June 06:00), VoyageAI's predefined priority rule considers only scenarios arriving at C no later than the reference, then chooses the lowest unrounded simulated fuel cost, breaking any tie by earliest ETA at C. Keep 10 knots arrives at C at 5 June 06:00 after a berth wait at B of 0 hours, with a simulated fuel cost of USD 27,000.00. Increase to 12.5 knots arrives earlier, at 5 June 00:00, but has a higher simulated fuel cost of USD 37,275.00. Reduce to 100/11 knots on A–B is not eligible: it arrives at 6 June 00:00, later than the reference, although its simulated fuel cost is USD 24,176.03.
 > Figures are simulated and illustrative, not commercial estimates. Charter-party speed terms, laytime and demurrage, emissions and other operational factors are not assessed; check them separately. The voyage planner makes the final decision.
 
 Every eligible scenario other than the selected one is mentioned exactly once, in this order after the selected scenario's sentence (amended 2026-12-10, review loop 1):
@@ -94,8 +122,10 @@ then the "not eligible" sentence for each ineligible scenario. Omit a sentence w
 
 Rule-based golden example (delay 360):
 > **Rule-based fallback — not a live AI explanation**
-> **Policy-selected scenario: Reduce to 100/11 knots on A–B.** Using “Keep 10 knots” as the ETA-at-C reference (6 June 00:00), VoyageAI's predefined priority rule considers only scenarios arriving at C no later, then chooses the lowest unrounded simulated fuel cost, breaking any tie by earliest ETA at C. Reduce to 100/11 knots on A–B arrives at C at 6 June 00:00 after a berth wait at B of 6 hours, with a simulated fuel cost of USD 24,026.03. Increase to 12.5 knots arrives earlier, at 5 June 00:00, but has a higher simulated fuel cost of USD 37,125.00. Keep 10 knots arrives at the same time, at 6 June 00:00, but has a higher simulated fuel cost of USD 27,300.00.
-> Figures are simulated and illustrative, not commercial estimates. Charter-party speed terms, laytime and demurrage, emissions and other operational factors are not assessed; check them separately. The voyage planner makes the final decision. `FallbackExplanation` holds `ScenarioResult`s, not strings; rounding stays in presentation.
+> **Policy-selected scenario: Reduce to 100/11 knots on A–B.** Using “Keep 10 knots” as the ETA-at-C reference (6 June 00:00), VoyageAI's predefined priority rule considers only scenarios arriving at C no later than the reference, then chooses the lowest unrounded simulated fuel cost, breaking any tie by earliest ETA at C. Reduce to 100/11 knots on A–B arrives at C at 6 June 00:00 after a berth wait at B of 6 hours, with a simulated fuel cost of USD 24,026.03. Increase to 12.5 knots arrives earlier, at 5 June 00:00, but has a higher simulated fuel cost of USD 37,125.00. Keep 10 knots arrives at the same time, at 6 June 00:00, but has a higher simulated fuel cost of USD 27,300.00.
+> Figures are simulated and illustrative, not commercial estimates. Charter-party speed terms, laytime and demurrage, emissions and other operational factors are not assessed; check them separately. The voyage planner makes the final decision.
+
+`FallbackExplanation` holds `ScenarioResult`s, not strings; rounding stays in presentation.
 
 **Story 1.4 handoff (failure handling):** 1.4 keeps `ExplanationPort` and `resolve_explanation`, adds a provider adapter implementing the port, `ExplanationDraft` validation and live rendering. `fallback_explanation(comparison, recommendation)` stays unchanged and is used when the key is missing (no port wired), the request fails or times out (finite deadlines, no retries), or the draft is missing, malformed, contradictory, numeric or recommends another scenario. The comparison stays visible. 1.4 tests extend the 1.3 fakes to missing key, timeout and nonconforming output at 720 and one non-baseline delay (FR-7, AD-6).
 
@@ -159,6 +189,8 @@ The user also checked that the explanations match the table values and that the 
   **KEEP** (worked well in iteration 0; preserve on re-derivation): module layout and names (`domain/recommendation.py` with `REFERENCE_SCENARIO_ID`, frozen slotted `RecommendationResult`, `recommend` via `min(eligible, key=(fuel_cost_usd, eta_c))`; `application/explanation.py` with `ExplanationSource` enum whose value is the label, `MOCK_HEADLINE` + `MOCK_PARAGRAPHS` rendered headline-bold, `FallbackExplanation` holding `ScenarioResult`s, `fallback_explanation` raising `ValueError` on mismatched delay/unknown ids/inconsistent costs, `ExplanationPort` Protocol, `resolve_explanation` computing the fallback before calling the port and catching `Exception` only around `port.explain`); `create_app(explanation_port=None)` storing the port under `EXPLANATION_PORT_KEY = "voyageai.explanation_port"` in `app.extensions`; route reading the port and passing it only on valid/default delays; template section `data-testid="recommendation"` after the comparison with `selected-scenario` (`data-scenario-id`) and `explanation` (`data-source`, `explanation-label`) hooks; web tests that compare explanation text to the golden examples verbatim, check every number in rule-based text against the rendered table at 0, 1, 359, 360, 361, 600, 719, check the canonical mock against `mock-12-hour.md`, and compare failing/returning-port pages to no-port pages; sanctioned narrowing of "recommend" to the comparison section only; the mutation check for derived numbers; observed Red/Green per cycle in Implementation Notes.
   **Review patches to include** (from iteration 0 review, still valid): add a web test that `GET /` with no query string on `create_app(explanation_port=<recording failing port>)` calls the port once with delay 0 and renders the same page as without a port; in the default-app test use `EXPLANATION_PORT_KEY` instead of the literal key; do not add a test that only asserts `callable(port.explain)`; keep the first-party imports in `presentation/routes.py` as one group (no stray blank line).
 
+- **2026-12-10, code review (user-approved editorial clarification; no functional requirement changed).** Trigger: `bmad-code-review` decision D1 — the rule-based sentence "considers only scenarios arriving at C no later" had no comparator, unlike PRD FR-7 ("no later than that reference"). Amended: both Design Notes golden examples (0 and 360) now read "… arriving at C no later than the reference, then chooses …"; the developer note "`FallbackExplanation` holds `ScenarioResult`s, not strings; rounding stays in presentation." moved out of the 360 blockquote (it had been appended to the quoted text by the loop-1 amendment). Code: `dashboard.html` sentence and `GOLDEN_0`/`GOLDEN_360` updated (Red: 4 failures with old template; Green: 104 OK). Review patches applied in the same change: number-provenance check compares whole number tokens; corrected comment in `test_later_eligible_group`. Frozen intent and calculation model unchanged.
+
 ## Review Triage Log
 
 Review of iteration 0 (layers: blind-hunter, edge-case-hunter, verification-gap; none skipped).
@@ -198,3 +230,14 @@ Review of iteration 1 (layers: blind-hunter, edge-case-hunter, verification-gap;
 | 26 | blind | Duplicated test helpers/constants across two test files | low | Real duplication; a PRD path rename breaks both loudly, not silently; fix is a refactor, unlikely in everyday use | reject |
 | 27 | blind | Diff omits spec/sprint-status | false | carried #16 | reject |
 | 28 | blind | Duplicate `.explanation` CSS; `None` in `app.extensions`; `FallbackExplanation` naming | low | Cosmetic; no user or developer harm named; KEEP list fixed the name | reject |
+
+Code review (`bmad-code-review`, 2026-12-10, full mode; Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor — none failed). Full verdicts and the rejected appendix are in Tasks & Acceptance → Review Findings.
+
+| # | Layer | Finding | Verdict | Evidence | Route / outcome |
+|---|-------|---------|---------|----------|-----------------|
+| CR-1 | acceptance-auditor (+ `issues.md`) | "arriving at C no later" lacks comparator | low | PRD FR-7 says "no later than that reference"; text matched approved golden examples | decision → user chose option 1; fixed (template, golden examples, tests) |
+| CR-2 | blind-hunter | Number-provenance check is a substring match | low | Verified: mutation "It compared 7 options." passed the old check (OK) and fails the new token check at all 7 non-baseline delays (failures=7); "3" is correctly accepted because "3 June" is a table value | patch → applied |
+| CR-3 | blind-hunter | Wrong comment in `test_later_eligible_group` | low | Comment said Reduce "equal to reference"; test sets it 2 h earlier | patch → applied |
+| CR-4 | blind-hunter, verification-gap, acceptance-auditor | Developer note inside the 360 golden blockquote | low | Introduced by loop-1 amendment; spec-only | rejected by rule (spec edit), fixed editorially with CR-1 on user approval |
+| CR-5…CR-27 | all | 23 further findings | false / low | See Review Findings → Rejected | rejected |
+

@@ -23,8 +23,8 @@ GOLDEN_0 = [
     RULE_LABEL,
     "Policy-selected scenario: Keep 10 knots. Using “Keep 10 knots” as the ETA-at-C reference "
     "(5 June 06:00), VoyageAI's predefined priority rule considers only scenarios arriving at C no "
-    "later, then chooses the lowest unrounded simulated fuel cost, breaking any tie by earliest ETA "
-    "at C. Keep 10 knots arrives at C at 5 June 06:00 after a berth wait at B of 0 hours, with a "
+    "later than the reference, then chooses the lowest unrounded simulated fuel cost, breaking any "
+    "tie by earliest ETA at C. Keep 10 knots arrives at C at 5 June 06:00 after a berth wait at B of 0 hours, with a "
     "simulated fuel cost of USD 27,000.00. Increase to 12.5 knots arrives earlier, at 5 June 00:00, "
     "but has a higher simulated fuel cost of USD 37,275.00. Reduce to 100/11 knots on A–B is not "
     "eligible: it arrives at 6 June 00:00, later than the reference, although its simulated fuel "
@@ -36,7 +36,7 @@ GOLDEN_360 = [
     RULE_LABEL,
     "Policy-selected scenario: Reduce to 100/11 knots on A–B. Using “Keep 10 knots” as the "
     "ETA-at-C reference (6 June 00:00), VoyageAI's predefined priority rule considers only "
-    "scenarios arriving at C no later, then chooses the lowest unrounded simulated fuel cost, "
+    "scenarios arriving at C no later than the reference, then chooses the lowest unrounded simulated fuel cost, "
     "breaking any tie by earliest ETA at C. Reduce to 100/11 knots on A–B arrives at C at 6 June "
     "00:00 after a berth wait at B of 6 hours, with a simulated fuel cost of USD 24,026.03. "
     "Increase to 12.5 knots arrives earlier, at 5 June 00:00, but has a higher simulated fuel cost "
@@ -209,9 +209,9 @@ class RecommendationViewTests(unittest.TestCase):
                 _, html = self.page(delay)
                 cells = section(html, "comparison").blocks
                 text = " ".join(self.explanation(html)[0])
-                table_text = " ".join(cells)
+                table_numbers = set(NUMBER.findall(" ".join(cells)))
                 for number in NUMBER.findall(text):
-                    self.assertIn(number, table_text)
+                    self.assertIn(number, table_numbers, f"{number!r} is not a number in the table")
                 for pattern in VALUE_PATTERNS:
                     for value in pattern.findall(text):
                         self.assertIn(value, cells, f"{value!r} is not a table cell")

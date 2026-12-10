@@ -141,8 +141,9 @@ class ScenarioReferenceTests(unittest.TestCase):
     def test_later_eligible_group(self):
         base = compare_scenarios(0)
         keep, increase, reduce = base.scenarios
-        # Reduce: eligible (equal to reference), cheapest; Increase: eligible,
-        # later than the selected scenario, costlier.
+        # Reduce: eligible (2 h earlier than the reference), cheapest -> selected.
+        # Increase (1 h before the reference) and Keep (the reference) are eligible
+        # but arrive later than the selected scenario.
         reduce = dataclasses.replace(reduce, eta_c=keep.eta_c - timedelta(hours=2), fuel_cost_usd=Fraction(1))
         increase = dataclasses.replace(increase, eta_c=keep.eta_c - timedelta(hours=1))
         comparison = ComparisonResult(0, (keep, increase, reduce))
