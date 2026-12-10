@@ -73,6 +73,29 @@ class SampleFixtureTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
+class ImportIsolationTests(unittest.TestCase):
+    """T-D1 (Story 1.4): domain and application load neither Flask nor the provider SDK."""
+
+    def test_domain_and_application_load_neither_flask_nor_anthropic(self):
+        code = (
+            "import sys\n"
+            "import voyageai.domain.sample_voyage\n"
+            "import voyageai.domain.scenarios\n"
+            "import voyageai.domain.recommendation\n"
+            "import voyageai.application.explanation as explanation\n"
+            "import voyageai.application.open_sample\n"
+            "comparison = voyageai.domain.scenarios.compare_scenarios(720)\n"
+            "recommendation = voyageai.domain.recommendation.recommend(comparison)\n"
+            "fallback = explanation.fallback_explanation(comparison, recommendation)\n"
+            "explanation.validate_draft({'time_tradeoff': 'x.', 'cost_tradeoff': 'y.'}, fallback)\n"
+            "voyageai.application.open_sample.open_sample(360)\n"
+            "loaded = sorted(m for m in sys.modules if m.split('.')[0] in ('flask', 'anthropic', 'httpx2'))\n"
+            "assert not loaded, loaded\n"
+        )
+        result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
 class AffectedDepartureTests(unittest.TestCase):
     def test_zero_delay_is_original_departure(self):
         self.assertEqual(affected_departure(0), SAMPLE_VOYAGE.scheduled_departure)

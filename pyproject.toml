@@ -5,6 +5,7 @@ description = "Local Flask demo of VoyageAI's simulated sample voyage and depart
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [
+    "anthropic==2.19.0",
     "flask==3.1.3",
 ]
 
