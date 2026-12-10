@@ -22,6 +22,7 @@ Separat, fullstendig `bmad-code-review` (BMAD 6.12.0) av Story 1.3 mot godkjent 
 - Commit: `7c108aa` – `fix: apply code review fixes for Story 1.3 and mark done` (inkl. `KI-logg.md`).
 - **Før push:** 18 filer i `origin/main..HEAD` – kode, tester, spec, sprint-status, KI-logg og egne logger; `git check-ignore --no-index` ga ingen treff; skann av tilføyde linjer etter e-post, nøkler, tokens, passord, private nøkler og lokale stier ga ingen treff.
 - Lukket åpne punkter: språkpunktet «no later» og «kjør separat bmad-code-review på Story 1.3».
+- **Push (godkjent av brukeren):** `git push origin main` → `cd59090..c8ef298  main -> main` til `IBE160-2026/G88-hofsten`. 8 commits publisert: `c929101`, `5319485`, `e22ff57`, `be52c8a`, `8f4691a`, `44bd55d`, `7c108aa`, `c8ef298`. Denne push-dokumentasjonen committes og pushes i en egen loggcommit etterpå; synkronisering av lokal `main`, `origin/main` og GitHub (`git ls-remote`) kontrolleres etter siste push.
 
 ### Åpne punkter
 - Ingen nye. Eldre åpne punkter i `issues.md` (README-kommandoer, AI-provider/timeout for Story 1.4, m.fl.) står uendret.
