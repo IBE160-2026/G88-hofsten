@@ -424,3 +424,38 @@ Før pushen viste KI hvilke commits og filer som ville bli publisert. Den sjekke
 KI skrev loggen etter at pushen var bekreftet og pushet loggcommiten for seg, så loggen beskriver det som faktisk skjedde. Etterpå kontrollerte KI at lokal `main`, `origin/main` og GitHub (`git ls-remote`) peker på samme commit.
 
 **Læring:** En logg som dokumenterer en push, kan ikke inneholde sin egen push. Derfor trengs en ekstra loggcommit og en ny push, og synkroniseringen må kontrolleres etter den siste pushen.
+
+---
+
+### Dato: 10.12.2026 (BMAD Build Story 1.3 – planlegging)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5) med BMAD 6.12.0 `bmad-build`
+
+**Hva prøvde jeg å gjøre?**
+Lage og godkjenne spesifikasjonen for Story 1.3: en deterministisk anbefaling og en pålitelig fallback-forklaring når live AI ikke er tilgjengelig. Implementeringen skulle vente til en egen økt.
+
+**Viktige promptutdrag:**
+> «Start den installerte bmad-build-workflowen for Story 1.3, i ordinær modus med menneskelig godkjenning. […] Stopp ved godkjenningspunktet for spesifikasjonen før implementeringen starter.»
+
+> «Pensum i IBE160 beskriver bmad-create-story, bmad-dev-story og bmad-code-review som separate workflows. Kontroller dette mot de faktiske installerte BMAD 6.12.0-instruksjonene […] Skill mellom dokumenterte fakta og egne vurderinger.»
+
+> «Jeg velger alternativ B – en minimal explanation port i Story 1.3. Begrunnelsen er at jeg ønsker å oppfylle det opprinnelige akseptansekriterium 5 i Story 1.3, fremfor å flytte deler av kriteriet til Story 1.4.»
+
+**Hva foreslo KI og hva valgte jeg?**
+- KI kjørte anbefalingsregelen over alle forsinkelser fra 0 til 720 minutter med den eksisterende domenekoden. Fra 0 til 359 velges Keep 10 knots, og fra 360 til 720 velges Reduce to 100/11 knots. Ingen reelle forsinkelser gir lik kostnad, så tie-break må testes med konstruerte data. Dette ble orakler i specen.
+- **BMAD-versjonen:** Jeg ba om en lesekontroll mot de installerte filene.
+  - Fakta: `_bmad/bmm/v6-shims/README.md` viser at `bmad-quick-dev` er videresendt til `bmad-build`. `bmad-create-story` og `bmad-dev-story` er «Retained in full», men ikke installert (`installShims: false` i `_bmad/_config/manifest.yaml`).
+  - Fakta: `bmad-build` har ingen TDD-instruks.
+  - Fakta: `bmad-help.csv` kaller `bmad-code-review` valgfri, men det er code review som flytter sprint-status fra `review` til `done`.
+  - Jeg valgte å beholde BMAD 6.12.0 og `bmad-build`, men å legge meg nærmere metodikken i pensum med fire tilpasninger i specen: eksplisitt TDD (Red–Green–Refactor) med dokumenterte testresultater, full regresjonstesting, «Approve and stop» med implementering i en egen økt, og egen `bmad-code-review` etter implementering og manuell test.
+- **AI-porten:** KI anbefalte først å vente med porten til Story 1.4 (alternativ A). Jeg valgte A på betingelse av at ingen obligatoriske akseptansekriterier ble brutt. KI kontrollerte dette og fant at utløseren «the explanation port reports failure» i akseptansekriterium 5 da ikke kunne testes i Story 1.3. KI la dette fram som et åpent spørsmål i stedet for å flytte kravet selv, og jeg valgte alternativ B: en minimal port uten AI, API-nøkler, eksterne kall eller nye avhengigheter.
+- **Lengde:** Specen ble på omtrent 3 000 tokens, over BMAD-målet på 1 600. Jeg valgte å beholde den samlet uten å fjerne krav eller testtilfeller.
+- **Presisering ved godkjenning:** Farten i den regelbaserte forklaringen skal vises i samme format som i tabellen. Brøken 100/11 skal fortsatt brukes eksakt internt.
+
+**Hvordan sjekket jeg det?**
+- Jeg gjennomgikk hele specen før godkjenning. KI viste til konkrete BMAD-filer og skilte mellom fakta og egne vurderinger.
+- Ingen applikasjonskode, BMAD-systemfiler eller tidligere historikk ble endret. Specen er `ready-for-dev`, og sprint-status for 1-3 er `ready-for-dev`.
+
+**Læring og utfordringer**
+- En betinget beslutning («A, forutsatt at …») må kontrolleres mot kildekravene. Her viste kontrollen at vilkåret ikke holdt, og det endret valget.
+- Den installerte BMAD-versjonen er ikke den pensum beskriver. Forskjellen må dokumenteres og håndteres med eksplisitte valg i specen, fordi implementeringsagenten bare leser specen.
