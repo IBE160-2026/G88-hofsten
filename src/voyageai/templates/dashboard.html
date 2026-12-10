@@ -11,6 +11,7 @@
     table { border-collapse: collapse; margin-bottom: 1rem; }
     th, td { border: 1px solid #999; padding: 0.3rem 0.6rem; text-align: left; }
     .result { border: 2px solid #333; padding: 0.75rem 1rem; }
+    .explanation { border: 2px solid #333; padding: 0.75rem 1rem; }
   </style>
 </head>
 <body>
@@ -116,6 +117,45 @@
     <p><strong>Excluded:</strong> fuel during the departure delay and port stays, port fees, demurrage,
        and other commercial or contractual costs.</p>
     <p>Times and fuel are rounded half-up for display only (ETA to the minute, fuel to three decimals, cost to cents).</p>
+  </section>
+
+  {% set e = view.explanation %}
+  <section aria-labelledby="recommendation-heading" data-testid="recommendation">
+    <h2 id="recommendation-heading">Policy-selected scenario and explanation</h2>
+    <p data-testid="selected-scenario" data-scenario-id="{{ view.recommendation.selected_id }}">Policy-selected scenario: <strong>{% for s in view.comparison.scenarios if s.id == view.recommendation.selected_id %}{{ s.label }}{% endfor %}</strong></p>
+    <div class="explanation" data-testid="explanation" data-source="{{ e.source.name | lower }}">
+      <p data-testid="explanation-label"><strong>{{ e.label }}</strong></p>
+      {% if e.source == explanation_sources.MOCK %}
+      <p><strong>{{ mock_headline }}</strong> {{ mock_paragraphs[0] }}</p>
+      {% for paragraph in mock_paragraphs[1:] %}
+      <p>{{ paragraph }}</p>
+      {% endfor %}
+      {% else %}
+      <p><strong>Policy-selected scenario: {{ e.selected.label }}.</strong>
+        Using “{{ e.reference.label }}” as the ETA-at-C reference ({{ format_time(e.reference.eta_c) }}),
+        VoyageAI's predefined priority rule considers only scenarios arriving at C no later,
+        then chooses the lowest unrounded simulated fuel cost, breaking any tie by earliest ETA at C.
+        {{ e.selected.label }} arrives at C at {{ format_time(e.selected.eta_c) }}
+        after a berth wait at B of {{ format_wait(e.selected.berth_wait_minutes) }},
+        with a simulated fuel cost of {{ format_cost(e.selected.fuel_cost_usd) }}.
+        {%- for s in e.earlier_costlier %}
+        {{ s.label }} arrives earlier, at {{ format_time(s.eta_c) }}, but has a higher simulated fuel cost of {{ format_cost(s.fuel_cost_usd) }}.
+        {%- endfor %}
+        {%- for s in e.same_time_costlier %}
+        {{ s.label }} arrives at the same time, at {{ format_time(s.eta_c) }}, but has a higher simulated fuel cost of {{ format_cost(s.fuel_cost_usd) }}.
+        {%- endfor %}
+        {%- for s in e.later_eligible %}
+        {{ s.label }} is also eligible but arrives later, at {{ format_time(s.eta_c) }}, with a simulated fuel cost of {{ format_cost(s.fuel_cost_usd) }}.
+        {%- endfor %}
+        {%- for s in e.ineligible %}
+        {{ s.label }} is not eligible: it arrives at {{ format_time(s.eta_c) }}, later than the reference, although its simulated fuel cost is {{ format_cost(s.fuel_cost_usd) }}.
+        {%- endfor %}
+      </p>
+      <p>Figures are simulated and illustrative, not commercial estimates.
+        Charter-party speed terms, laytime and demurrage, emissions and other operational factors are not assessed; check them separately.
+        The voyage planner makes the final decision.</p>
+      {% endif %}
+    </div>
   </section>
   {% endif %}
   </main>

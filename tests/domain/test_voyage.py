@@ -6,7 +6,9 @@ import unittest
 from datetime import datetime, timedelta
 from fractions import Fraction
 
+from voyageai.application.explanation import ExplanationSource, fallback_explanation
 from voyageai.application.open_sample import open_sample
+from voyageai.domain.recommendation import recommend
 from voyageai.domain.sample_voyage import (
     MAX_DELAY_MINUTES,
     MIN_DELAY_MINUTES,
@@ -46,9 +48,10 @@ class SampleFixtureTests(unittest.TestCase):
 
     def test_domain_does_not_import_flask(self):
         import voyageai.domain.sample_voyage as sample_module
+        import voyageai.domain.recommendation as recommendation_module
         import voyageai.domain.scenarios as scenarios_module
 
-        for module in (sample_module, scenarios_module):
+        for module in (sample_module, scenarios_module, recommendation_module):
             with self.subTest(module=module.__name__):
                 self.assertNotIn("flask", vars(module))
                 source = Path(module.__file__).read_text(encoding="utf-8")
@@ -60,8 +63,9 @@ class SampleFixtureTests(unittest.TestCase):
             "import sys\n"
             "import voyageai.domain.sample_voyage\n"
             "import voyageai.domain.scenarios\n"
+            "import voyageai.domain.recommendation\n"
             "import voyageai.application.open_sample\n"
-            "voyageai.domain.scenarios.compare_scenarios(720)\n"
+            "voyageai.domain.recommendation.recommend(voyageai.domain.scenarios.compare_scenarios(720))\n"
             "voyageai.application.open_sample.open_sample(360)\n"
             "assert 'flask' not in sys.modules, sorted(m for m in sys.modules if m.startswith('flask'))\n"
         )
@@ -105,6 +109,46 @@ class AffectedDepartureTests(unittest.TestCase):
         self.assertEqual(view.departure_from_a, SAMPLE_VOYAGE.scheduled_departure)
         self.assertIs(view.voyage, SAMPLE_VOYAGE)
         self.assertEqual(view.comparison.delay_minutes, 0)
+
+    def test_repeated_edits_show_current_recommendation_and_explanation(self):
+        first = open_sample(720)
+        views = [first] + [open_sample(delay) for delay in (360, 0, 720)]
+        for view, delay in zip(views, (720, 360, 0, 720)):
+            with self.subTest(delay=delay):
+                self.assertEqual(view.recommendation, recommend(view.comparison))
+                self.assertEqual(view.recommendation.delay_minutes, delay)
+                self.assertEqual(view.explanation, fallback_explanation(view.comparison, view.recommendation))
+                self.assertIn(view.explanation.selected, view.comparison.scenarios)
+        self.assertIs(views[0].explanation.source, ExplanationSource.MOCK)
+        self.assertIs(views[1].explanation.source, ExplanationSource.RULE_BASED)
+        self.assertIs(views[2].explanation.source, ExplanationSource.RULE_BASED)
+        self.assertEqual(views[3], first)
+
+    def test_failing_port_is_passed_through_and_falls_back(self):
+        calls = []
+
+        class FailingPort:
+            def explain(self, comparison, recommendation):
+                calls.append(comparison.delay_minutes)
+                raise RuntimeError("unavailable")
+
+        for delay in (720, 360):
+            with self.subTest(delay=delay):
+                self.assertEqual(open_sample(delay, explanation_port=FailingPort()), open_sample(delay))
+        self.assertEqual(calls, [720, 360])
+
+    def test_invalid_delay_raises_before_port_is_called(self):
+        calls = []
+
+        class RecordingPort:
+            def explain(self, comparison, recommendation):
+                calls.append(comparison)
+
+        for bad in (-1, 721, "abc", 1.5):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    open_sample(bad, explanation_port=RecordingPort())
+        self.assertEqual(calls, [])
 
     def test_stay_at_b_is_twelve_hours(self):
         self.assertEqual(SAMPLE_VOYAGE.stay_at_b, timedelta(hours=12))

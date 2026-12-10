@@ -50,8 +50,12 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("not commercial estimates", html)
         self.assertIn("fuel during the departure delay and port stays, port fees, demurrage", html)
         lowered = html.lower()
-        for phrase in ("recommend", "meets window", "meets the window", "on time"):
+        for phrase in ("meets window", "meets the window", "on time"):
             self.assertNotIn(phrase, lowered)
+        # Story 1.3: the recommendation section may say "recommend"; the comparison may not.
+        start = html.index('data-testid="comparison"')
+        comparison_section = html[start:html.index("</section>", start)]
+        self.assertNotIn("recommend", comparison_section.lower())
 
     def test_debug_off_and_no_login(self):
         self.assertFalse(self.app.debug)

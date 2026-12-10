@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import re
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, current_app, render_template, request
 
+from voyageai import EXPLANATION_PORT_KEY
+from voyageai.application.explanation import MOCK_HEADLINE, MOCK_PARAGRAPHS, ExplanationSource
 from voyageai.application.open_sample import (
     DEFAULT_DELAY_MINUTES,
     MAX_DELAY_MINUTES,
@@ -58,6 +60,7 @@ def dashboard():
     error = None
     submitted = None
     view = None
+    port = current_app.extensions.get(EXPLANATION_PORT_KEY)
 
     if "delay" in request.args:
         submitted = request.args["delay"]
@@ -65,9 +68,9 @@ def dashboard():
         if delay is None:
             error = DELAY_ERROR
         else:
-            view = open_sample(delay)
+            view = open_sample(delay, explanation_port=port)
     else:
-        view = open_sample(DEFAULT_DELAY_MINUTES)
+        view = open_sample(DEFAULT_DELAY_MINUTES, explanation_port=port)
 
     status = 400 if error else 200
     return (
@@ -86,6 +89,9 @@ def dashboard():
             format_wait=format_wait,
             format_fuel=format_fuel,
             format_cost=format_cost,
+            explanation_sources=ExplanationSource,
+            mock_headline=MOCK_HEADLINE,
+            mock_paragraphs=MOCK_PARAGRAPHS,
         ),
         status,
     )
