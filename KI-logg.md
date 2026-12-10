@@ -546,3 +546,47 @@ Gjennomføre en separat, fullstendig kodegjennomgang av Story 1.3 før `done`. J
 - En test som sjekker om et tall finnes ved å lete etter det som delstreng, kan virke streng uten å være det. Mutasjonssjekken viste forskjellen konkret.
 - Mutasjonen må velges med omhu. «3» var et dårlig testtall fordi det finnes i tabellen som dato.
 - Noen funn kan bare rettes ved å endre en godkjent spec. Da må KI legge fram valget for meg i stedet for å rette selv, selv når rettingen er liten og ikke endrer kravene.
+
+---
+
+### Dato: 10.12.2026 (BMAD Build Story 1.4 – planlegging)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5) med BMAD 6.12.0 `bmad-build`
+
+**Hva prøvde jeg å gjøre?**
+Utarbeide og godkjenne spesifikasjonen for Story 1.4: en valgfri live KI-forklaring av det deterministisk valgte scenarioet, bygget på `ExplanationPort` og fallbacken fra Story 1.3. Før implementeringen ville jeg ta stilling til provider, modell, SDK, nye avhengigheter, nøkkelhåndtering og timeout, med alternativer, fordeler og ulemper.
+
+**Viktige promptutdrag:**
+> «Avklar valg av AI-provider, modell, SDK, eventuelle nye avhengigheter, API-nøkkelhåndtering og timeout-verdier. Presenter relevante alternativer med fordeler, ulemper og anbefaling før jeg tar beslutningene.»
+
+> «Avklar hvordan valideringen håndterer KI-genererte påstander som motsier beregningsresultatene, selv når teksten ikke inneholder tall eller anbefalingsord.»
+
+> «Behold den dokumenterte begrensningen ved semantisk validering av KI-generert tekst. Ikke fremstille valideringen som en garanti for at all kvalitativ tekst er korrekt.»
+
+**Hva foreslo KI og hva valgte jeg?**
+- KI la fram seks beslutninger med alternativer: provider, modell, SDK, timeout, nøkkel/oppkobling og etikett for live-forklaringen.
+  - KI anbefalte Opus som modell. Jeg valgte Sonnet (`claude-sonnet-5-5`, effort `low`), fordi KI bare skal skrive korte kvalitative forklaringer mens valg og tall er deterministiske.
+  - De andre anbefalingene godtok jeg: Anthropic, det offisielle `anthropic`-SDK-et, timeout på 3 s for tilkobling og 10 s for lesing uten nye forsøk, nøkkel fra `VOYAGEAI_AI_API_KEY` sendt eksplisitt til klienten, og en etikett som skiller KI-tekst fra tall og valg.
+- Jeg ba KI kontrollere sporbarhet og kilder. Da fant KI et reelt hull i sitt eget første utkast: valideringen fanget tall og anbefalingsord, men ikke kvalitative påstander som motsier beregningene, for eksempel at et dyrere alternativ er billigere.
+  - KI foreslo tre løsninger. Jeg valgte A: faste rollenavn og en kontroll av at retningsordene stemmer med de beregnede relasjonene, med streng avvisning.
+  - Den gjenstående begrensningen er dokumentert: kontrollen ser på ordbruk og ikke på mening, og den er ingen garanti.
+- KI la også fram to nye beslutninger: ingen reservemodell på serversiden ved avslag, i strid med Anthropics standardanbefaling, og hvor mye av README som hører til i storyen. Jeg valgte begge anbefalingene. Den fullstendige README-gjennomgangen er utsatt til etter Epic 1.
+- **Mine korrigeringer før godkjenning:**
+  - Nøkkelsøket ga falske treff på dokumentasjonen. Det ble endret til å matche formen på en ekte nøkkel, med eksakt verdisøk i tillegg.
+  - Ord inne i rollenavn, som «faster» og «later», kunne utløse sammenligningskontrollen. Rollenavnene maskeres nå før andre kontroller, med positive og negative tester.
+  - Modell-ID-en i etiketten falt utenfor tallkontrollen og sjekkes i stedet ved nøyaktig likhet.
+  - Lokale kommandoer og kommandoer i README (for en ren maskin) ble skilt fra hverandre.
+
+**Hvordan sjekket jeg det?**
+- KI kontrollerte modell-ID, pris, støtte for strukturert output, SDK-versjon og kompatibilitet med Python 3.14 samt timeout og nye forsøk mot offisiell dokumentasjon (Anthropic-dokumentasjonen og PyPI).
+  - SDK-et prøver timeouts på nytt to ganger som standard. Derfor er `max_retries=0` påkrevd og skal testes.
+  - Structured outputs støtter ikke `maxLength`, så lengdegrensen må håndheves i valideringen.
+- Specen har en sporbarhetstabell fra Story 1.4, FR-6–FR-8, SM-1/SM-3/SM-C1 og AD-6/AD-7 til oppgaver og test-ID-er, og en risikobasert testmatrise med 14 automatiserte testgrupper (inkludert full regresjon) og 7 manuelle tester.
+- Sensorveiledningen for Del 1 ble lest lokalt og brukt som grunnlag (prosess, kvalitetssikring, README, ingen hemmeligheter).
+- Nøkkelmønsteret ble kjørt mot specen og hele Git-historikken: 0 treff. En nøkkellignende teststreng ga treff som den skulle.
+- Jeg valgte «Approve and stop». Det er ikke installert noe og ikke skrevet noen kode.
+
+**Læring og utfordringer**
+- En validering som bare avviser tall og bestemte ord, ser streng ut, men slipper gjennom feil retningspåstander. Kravsporingen avdekket hullet før implementeringen.
+- Sikkerhetskontroller kan gi falske treff når dokumentasjonen beskriver det de leter etter. Kontrollen må skille mellom eksempler og ekte hemmeligheter.
+- KI-ens standardvalg (Opus, automatiske nye forsøk, reservemodell ved avslag) passet ikke uten videre for prosjektet. Avveiingene måtte gjøres mot prosjektets egne krav.
