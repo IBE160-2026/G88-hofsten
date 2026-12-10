@@ -21,7 +21,16 @@ Implementere godkjent Story 1.3 («Show the deterministic recommendation and rel
 - Status: spec `in-review` (ikke `done` – frozen Process-beslutning krever manuell test + separat `bmad-code-review` først); sprint-status `1-3-…: review`.
 - Commit (lokal, ikke pushet): `e22ff571f6637732fbfcf0c5cf90b438c74b9dfc` — `feat: show deterministic recommendation and reliable fallback (Story 1.3)`.
 - Lukket åpent punkt: «implementer Story 1.3 i ny bmad-build-økt».
+- **Manuell nettlesertest (brukeren, 2026-12-10): alle fem besto.**
+  - 0 min: Keep 10 knots, korrekt regelbasert fallback.
+  - 359 min: Keep 10 knots, korrekt regelbasert fallback.
+  - 360 min: Reduce, korrekt regelbasert fallback, inkludert Keep som dyrere alternativ med samme ankomsttid.
+  - 720 min: Reduce, korrekt merket predefined mock.
+  - Ugyldig verdi (-1): tydelig feilmelding, uten sammenligning, anbefaling eller forklaring.
+  - Forklaringene samsvarer med tabellverdiene; appen fungerer normalt igjen etter ugyldig input. Ingen nye funksjonelle feil.
+- Testresultatene er ført i specens Implementation Notes; `KI-logg.md` er oppdatert. Begge committet lokalt i `8f4691a` (`docs: record Story 1.3 manual browser test and KI-logg`). Story 1.3 beholdes i `review`.
+- Lukket åpent punkt: «manuell nettleserkontroll (0, 359, 360, 720, ugyldig verdi)»; code review føres videre som eget punkt.
 
 ### Åpne punkter
-- Manuell nettleserkontroll (0, 359, 360, 720, ugyldig verdi) og deretter separat `bmad-code-review` før `done` — allerede ført i `issues.md` (2026-12-10).
+- Kjør separat `bmad-code-review` på Story 1.3 (sprint-status `review` → `done`).
 - Godkjent regelbasert ordlyd «considers only scenarios arriving at C no later» mangler sammenligningsledd («than the reference»); avvist i review fordi rettingen krever spec-endring – vurder i `bmad-code-review`.
