@@ -78,3 +78,19 @@ Implementere Story 1.4 (valgfri live AI-forklaring av det deterministisk valgte 
 - Separat `bmad-code-review` i full mode før `done`.
 - S13 (deferred-work): kontroller i M-2 om `max_tokens=4000` holder innenfor lesegrensen på 10 s, og hvor ofte live-forklaringen faller tilbake.
 - Skjult flagg på `.venv/.../voyageai.pth` settes på nytt (trolig iCloud-synk av `~/Documents`). README-kommandoen kjører 0 tester i prosjektets `.venv`. Brukeren avgjør tiltak, f.eks. å flytte prosjektet ut av synkronisert mappe eller å beholde separat miljø.
+
+## 2026-12-11 kl. 07:05 — Victoria Hofsten
+
+### Oppgave
+Manuelle akseptansetester for Story 1.4, én om gangen, etter godkjent spec. Ingen endring i kode, `.venv` eller `uv.lock`; ingen push.
+
+### Plan
+- Appen startes i det separate miljøet med alle nøkkelvariabler fjernet; brukeren tester i nettleseren og bekrefter selv.
+- Resultater føres i specens «Manual acceptance tests» under Implementation Notes.
+
+### Resultat
+- **M-1 uten nøkkel: bestått (bekreftet av brukeren 2026-12-11).** Kjørt på `http://127.0.0.1:5055/` (5000 holdt av AirPlay Receiver). Serverprosessen hadde verken `VOYAGEAI_AI_API_KEY` eller `ANTHROPIC_*` i miljøet; ingen `.env`. Brukeren kontrollerte 0, 360, 720, −1 og tilbake til 0: beregninger, scenariovalg, forklaringer, merkelapper og begrensningstekster stemte med Story 1.3; −1 fjernet tabell og forklaring, gyldig verdi gjenopprettet normal visning; raske svar.
+- `uv.lock` uendret (MD5 `16d0c679…`).
+
+### Åpne punkter
+- M-2–M-7 gjenstår (føres allerede i `issues.md`).
