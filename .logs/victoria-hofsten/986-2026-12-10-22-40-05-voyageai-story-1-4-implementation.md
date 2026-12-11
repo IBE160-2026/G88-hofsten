@@ -79,18 +79,52 @@ Implementere Story 1.4 (valgfri live AI-forklaring av det deterministisk valgte 
 - S13 (deferred-work): kontroller i M-2 om `max_tokens=4000` holder innenfor lesegrensen på 10 s, og hvor ofte live-forklaringen faller tilbake.
 - Skjult flagg på `.venv/.../voyageai.pth` settes på nytt (trolig iCloud-synk av `~/Documents`). README-kommandoen kjører 0 tester i prosjektets `.venv`. Brukeren avgjør tiltak, f.eks. å flytte prosjektet ut av synkronisert mappe eller å beholde separat miljø.
 
-## 2026-12-11 kl. 07:05 — Victoria Hofsten
+## 2026-12-11 kl. 23:35 — Victoria Hofsten
 
 ### Oppgave
-Manuelle akseptansetester for Story 1.4, én om gangen, etter godkjent spec. Ingen endring i kode, `.venv` eller `uv.lock`; ingen push.
+Manuelle akseptansetester for Story 1.4, én om gangen etter godkjent spec, med egen Anthropic-nøkkel som aldri skal vises i chat, filer eller logger. Ingen endring i kode, prompt, validering, krav, `.venv` eller `uv.lock`; ingen push. Avslutte for kvelden med full dokumentasjon og overlevering.
 
 ### Plan
-- Appen startes i det separate miljøet med alle nøkkelvariabler fjernet; brukeren tester i nettleseren og bekrefter selv.
+- Appen kjøres i det separate miljøet på port 5055 (5000 holdes av AirPlay Receiver); brukeren tester i nettleseren og bekrefter selv.
+- Nøkkelen legges bare inn med `read -rs` i brukerens eget Terminal-vindu; kontroller viser aldri nøkkelen.
+- Feilsøking av fallback: gratis kontroller først, deretter diagnoseskript utenfor prosjektet (vist med kostnad før kjøring).
 - Resultater føres i specens «Manual acceptance tests» under Implementation Notes.
 
 ### Resultat
-- **M-1 uten nøkkel: bestått (bekreftet av brukeren 2026-12-11).** Kjørt på `http://127.0.0.1:5055/` (5000 holdt av AirPlay Receiver). Serverprosessen hadde verken `VOYAGEAI_AI_API_KEY` eller `ANTHROPIC_*` i miljøet; ingen `.env`. Brukeren kontrollerte 0, 360, 720, −1 og tilbake til 0: beregninger, scenariovalg, forklaringer, merkelapper og begrensningstekster stemte med Story 1.3; −1 fjernet tabell og forklaring, gyldig verdi gjenopprettet normal visning; raske svar.
-- `uv.lock` uendret (MD5 `16d0c679…`).
+- **M-1 uten nøkkel: bestått.** 0, 360, 720, −1 og tilbake til 0 stemte med Story 1.3.
+- **Nøkkel:** opprettet av brukeren (Default workspace, 5 USD kreditt, auto-reload av, månedlig grense 5 USD, gammel nøkkel slettet).
+- **Fallback-feilsøking:**
+  - Første fallback: nøkkelen var limt inn tre ganger (lengde 318); funnet lokalt uten API-kall. Rettet til lengde 106.
+  - Gratis kontroller: `GET /v1/models/claude-sonnet-5-5` ga HTTP 200 med `x-api-key` og med Bearer (SDK 2.19.0 bruker Bearer); nøkkelen sendt via stdin.
+  - Lokal oppfanging av SDK-forespørselen (uten nøkkel/nett): samsvarer med specen.
+  - Diagnosekall (`diag_call.py`, delay 0): svar etter 2,4 s, 2258/122 tokens (~USD 0,006), godkjent av valideringen.
+  - Diagnostisk app-oppstart (`diag_app.py`): `create_app()` bygget porten; delay 0 godkjent. Konklusjon: den tidlige fallbacken etter rettet nøkkel nådde aldri API-et (trolig side fra feil prosess).
+  - Diagnose ved 540 (13:28:02) og 360 (21:41:17): begge avvist kun pga. sammenligningsord i en M2-setning («lower», «less»). Lokalt verifisert at dette er tilsiktet etter specen.
+- **Brukerbeslutning:** minste nødvendige tiltak — ingen prompt- eller valideringsendring; høyst tre nye ordinære forsøk ved 360 (første lyktes). Promptforbedringen ført i `deferred-work.md` som mulig fremtidig kvalitetsforbedring.
+- **M-2 med nøkkel: bestått.** Ordinær oppstart: 0 live, 360 fallback og så live (ca. 21:47), 720 live; scenario, fakta og begrensningstekst riktige.
+- **M-3 AI-tekstene: bestått** (godkjent av brukeren). Ingen tall, råd eller motsigelser. «The planner …» ikke observert manuelt; dekket bare av automatiske tester (T-V3, T-V8, T-V9).
+- **M-4 bytte av verdi: bestått.** 720 → 360 → 0 → 720 i samme fane, alle live, ingen gammel eller blandet tekst.
+- **M-5 ugyldig nøkkel: bestått.** Ugyldig verdi bare for app-prosessen; 0 → fallback, 720 → mock; ingen feiltekst, nøkkel eller traceback.
+- **Fallback-statistikk:** ordinær oppstart 1 av 8; alle live-utkast inkl. diagnose 3 av 12.
+- **Nøkkelkontroller uten nøkkel (agent):** 0 treff på nøkkelmønster i git-historikk, arbeidskopi (inkl. usporede) og diagnoseskriptene; ingen `.env` i git.
+- **Commit:** `9eab56e` (spec, `deferred-work.md`, `KI-logg.md`). Ingen push. Kode, prompt, validering, krav og `uv.lock` (MD5 `16d0c679…`) uendret.
+- **Lukket i `issues.md`:** S13-punktet (målt svartid 2,2–2,4 s, ingen timeout observert).
+
+### Overlevering til 2026-12-12
+- **Status:** M-1–M-5 bestått; M-6 og M-7 gjenstår; Story 1.4 står i `review`.
+- **Filer:**
+  - Spec: `.docs/implementation-artifacts/spec-1-4-get-a-live-ai-explanation-of-the-selected-response.md` (seksjon «Manual acceptance tests (user, 2026-12-11)»).
+  - `.docs/implementation-artifacts/deferred-work.md`, `KI-logg.md`, `README.md`.
+  - Diagnoseskript (midlertidige, kan forsvinne ved omstart): `/private/tmp/claude-501/s/923294181214/scratchpad/diag_call.py`, `diag_app.py`.
+- **Neste steg, i rekkefølge:**
+  1. M-6: åpne nytt Terminal-vindu, `cd` til prosjektet, `export UV_PROJECT_ENVIRONMENT=…`, legg inn nøkkelen med `read -rs`; kjør eksakt-verdi-kontrollen i git (via `grep -F -f <(…)`), deretter `unset`, deretter `fc -l 1 | grep -cE 'sk-ant-…'` og søk i `~/.zsh_history`. Ingen API-kall trengs.
+  2. M-7: klon repoet til en midlertidig mappe og følg bare README-kommandoene uten nøkkel (installasjon, tester, oppstart); slett klonen etterpå.
+  3. Commit testdokumentasjonen for M-6/M-7.
+  4. Separat `bmad-code-review` i full modus (review-agenter med `UV_PROJECT_ENVIRONMENT`-linjen).
+  5. Eventuelle rettelser etter godkjenning; deretter push til GitHub bare etter eksplisitt godkjenning.
 
 ### Åpne punkter
-- M-2–M-7 gjenstår (føres allerede i `issues.md`).
+- M-6 og M-7 gjenstår, deretter `bmad-code-review` (står allerede i `issues.md`).
+- Publisering av Story 1.4 på GitHub etter code review og brukerens godkjenning.
+- Mulig fremtidig promptforbedring mot sammenligningsord i begrunnelsessetninger (`deferred-work.md`); ikke prioritert.
+- Trekk tilbake API-nøkkelen etter emnet (står allerede i `issues.md`).
