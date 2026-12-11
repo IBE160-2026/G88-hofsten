@@ -590,3 +590,91 @@ Utarbeide og godkjenne spesifikasjonen for Story 1.4: en valgfri live KI-forklar
 - En validering som bare avviser tall og bestemte ord, ser streng ut, men slipper gjennom feil retningspåstander. Kravsporingen avdekket hullet før implementeringen.
 - Sikkerhetskontroller kan gi falske treff når dokumentasjonen beskriver det de leter etter. Kontrollen må skille mellom eksempler og ekte hemmeligheter.
 - KI-ens standardvalg (Opus, automatiske nye forsøk, reservemodell ved avslag) passet ikke uten videre for prosjektet. Avveiingene måtte gjøres mot prosjektets egne krav.
+
+---
+
+### Dato: 10.12.2026 (BMAD Build Story 1.4 – implementering)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5) med BMAD 6.12.0 `bmad-build`
+
+**Hva prøvde jeg å gjøre?**
+Implementere den godkjente Story 1.4-specen: en valgfri live KI-forklaring av det deterministisk valgte scenarioet. Kravene var eksplisitt Red–Green–Refactor per atferd, full regresjon, ingen nettverk i tester, sikker nøkkelhåndtering og beskyttelse av den frosne delen av specen. Ingen push.
+
+**Viktige promptutdrag:**
+> «Ingen API-nøkler eller andre hemmeligheter skal lagres i repositoryet eller dokumentasjonen.»
+
+> «Ikke fremstille valideringen som en garanti for at all kvalitativ tekst er korrekt.»
+
+> «Vi skal korrigere reelle kravbrudd, men ikke utvide prosjektets omfang for å eliminere enhver teoretisk svakhet innenfor de aksepterte begrensningene.»
+
+**Hva foreslo KI og hva valgte jeg?**
+- Den innebygde reviewen gikk i fem runder. Runde 1–4 fant reelle hull i valideringen av KI-teksten:
+  - feil tolkning av hvilket scenario en setning handlet om
+  - en ufullstendig liste over forbudte ord
+  - setninger som kunne påstå at kontraktsvilkår var oppfylt
+  - ordet «reference» som en ukontrollert grunnlinje
+  - proxy-innstillinger i miljøet som kunne omdirigere kallene
+- Jeg valgte faste setningsmaler (alternativ C) i stedet for å utvide forbudslisten. Hver setning er nå enten en fast sammenligning som kontrolleres mot de uavrundede tallene, en begrunnelse («The selected option …») eller et forhold planleggeren kan sjekke («The planner …»), med et lukket ordforråd. Jeg godkjente fem endringer i den frosne delen for dette.
+- Jeg godkjente fast offisiell API-adresse og at proxy-variabler og egne headere ignoreres eller blokkerer live-modus.
+- Change 3 og 4 ble gjort som målrettede TDD-rettelser i stedet for revert og ny implementering. Det er et godkjent avvik fra workflowen og er dokumentert i specen.
+- Review-agenter skrev to ganger til prosjektets `.venv`. Jeg valgte å beholde miljøet og dokumentere hendelsene. Deretter fikk agentene én ekstra linje om å bruke det separate miljøet.
+- Et API-avbrudd stoppet implementeringen midtveis. KI gjenopptok fra siste verifiserte steg uten å revertere korrekt arbeid.
+
+**Hvordan sjekket jeg det?**
+- 189/189 tester OK uten nettverk (104 eksisterende uendret + 85 nye).
+- Den frosne delen avviker bare med de godkjente endringene. `uv.lock` og de installerte pakkene er uendret etter godkjent installasjon av `anthropic==2.19.0`.
+- Nøkkelmønsteret ga 0 treff i historikk og arbeidskopi.
+- Lokal commit `9ac6801`, ingen push.
+
+**Læring og utfordringer**
+- En validering basert på forbudte ord fikk stadig nye hull. Positive maler var lettere å kontrollere fullstendig.
+- Review-agenter arver ikke miljøinnstillingene automatisk. Det må stå eksplisitt i oppdraget.
+
+---
+
+### Dato: 11.12.2026 (Story 1.4 – manuelle akseptansetester M-1–M-5)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5)
+
+**Hva prøvde jeg å gjøre?**
+Gjennomføre de manuelle akseptansetestene for Story 1.4 én om gangen, med en egen Anthropic-nøkkel som aldri skulle vises i chatten, i filer eller i logger.
+
+**Viktige promptutdrag:**
+> «Ingen API-nøkkel skal deles i chatten, lagres i prosjektfilene eller loggføres.»
+
+> «Undersøk nå hvorfor live AI-integrasjonen faller tilbake. Start med kodegjennomgang og gratis diagnostikk. […] Ikke endre kode, spec eller avhengigheter før vi har identifisert årsaken og jeg har godkjent eventuelle endringer.»
+
+> «Ingen akseptansekriterier skal svekkes eller markeres som bestått uten tilstrekkelig grunnlag.»
+
+**Hva foreslo KI og hva valgte jeg?**
+- **Nøkkelhåndtering:**
+  - KI veiledet meg i å opprette nøkkelen med 5 USD forhåndsbetalt kreditt, uten automatisk påfylling og med 5 USD månedlig grense.
+  - Nøkkelen ble lagt inn med `read -rs` i mitt eget Terminal-vindu.
+  - Kontrollene viste bare lengde, format og statuskoder, aldri selve nøkkelen.
+- **Første fallback-feilsøking**, gratis kontroller først:
+  - Nøkkelen var limt inn tre ganger (lengde 318). Det ble avdekket med en lokal telling av «sk-ant-» uten å vise nøkkelen.
+  - Etter at nøkkelen var rettet, ga kontrollene mot modellendepunktet HTTP 200 med både `x-api-key` og Bearer. Nøkkelen ble sendt til `curl` via standard input.
+  - En lokal oppfanging av SDK-forespørselen uten nettverk viste at parametrene samsvarte med specen.
+- **Diagnoseskript:** KI laget to diagnoseskript utenfor prosjektet. Jeg fikk se innholdet og kostnaden før jeg kjørte dem.
+  - Skriptene viste at nøkkel, SDK, prompt og validering virket: svar etter 2,2–2,4 s, omtrent USD 0,006 per kall.
+  - De viste også at appens egen vei bygget porten riktig.
+- **Fallback ved 360 og 540:** KI analyserte de avviste utkastene lokalt. Begge ble avvist bare fordi en begrunnelsessetning inneholdt sammenligningsord («lower», «less»), som specen bevisst forbyr i fritekst.
+  - KI foreslo en målrettet promptforbedring.
+  - Jeg valgte det minste nødvendige tiltaket: ingen endring i prompt eller validering, og høyst tre nye forsøk ved 360. Første forsøk lyktes.
+  - Promptforbedringen er ført i `deferred-work.md` som en mulig fremtidig kvalitetsforbedring.
+- **M-3:** Jeg godkjente M-3 med tydelig skille mellom det som er observert manuelt og det som bare er verifisert med automatiske tester. «The planner …»-setninger ble ikke observert, og jeg valgte å ikke bruke flere betalte kall for å fremprovosere dem.
+
+**Hvordan sjekket jeg det?**
+- **M-1 (uten nøkkel):** bestått. Jeg kontrollerte 0, 360, 720 og −1 mot Story 1.3.
+- **M-2 (med nøkkel):** bestått ved ordinær oppstart. 0, 360 og 720 ga live AI med riktig scenario, riktige fakta og begrensningstekst. Ved 360 kom live AI først etter én fallback.
+- **M-3 (AI-tekstene):** bestått. Ingen tall, råd eller motsigelser.
+- **M-4 (bytte av verdi):** bestått. 720 → 360 → 0 → 720 ga ingen gammel eller blandet tekst.
+- **M-5 (ugyldig nøkkel):** bestått. Fallback og mock ble vist riktig, det kom ingen feiltekst og ingen nøkkel. Søk på siden og i serverutskriften ga ingen treff.
+- **Fallback-statistikk:** ved ordinær oppstart falt 1 av 8 visninger tilbake. Inkludert diagnosekjøringene falt 3 av 12 live-utkast tilbake.
+- **Uendret:** kode, prompt, validering, krav og `uv.lock`.
+- **Gjenstår:** M-6 og M-7, deretter `bmad-code-review`.
+
+**Læring og utfordringer**
+- En fallback skjuler feilårsaken med vilje, fordi specen bestemmer at feil ikke skal logges. Feilsøkingen måtte derfor gjøres utenfor appen. Gratis kontroller avslørte den første feilen (innlimt tre ganger) uten et eneste betalt kall.
+- En test som avhenger av en KI-modell er ikke deterministisk. Forsøkene må begrenses på forhånd og alle føres, også fallbackene, slik at resultatet ikke blir «prøv til det lykkes».
+- En streng validering gir trygghet, men også flere fallbacks. Om det er verdt å forbedre prompten, er en kvalitetsavveiing og ikke et kravbrudd.
