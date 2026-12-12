@@ -64,10 +64,32 @@ Kjøre `bmad-code-review` i full modus på Story 1.4 (baseline `6fbdcd7` → imp
 - **Status:** Story 1.1–1.4 er `done` i både `sprint-status.yaml` og specene. `epic-1` er fortsatt `in-progress`; retrospektiv gjøres ikke i denne økten, etter brukerens beskjed.
 - **Lukket i `issues.md`:** «kjør separat `bmad-code-review` i full modus på Story 1.4».
 
+- **Publisering (kl. 20:22, godkjent av brukeren):**
+  - `git push origin main`: `6fbdcd7..34c1791`, 14 commits.
+  - Etter `git fetch`: lokal `main`, `origin/main` og GitHub (`git ls-remote`) har samme HEAD, `34c17918d7feb78452e7fb71cacfe31bf5a61c38`. Arbeidskopien er ren.
+  - Denne loggoppdateringen committes og pushes etterpå. Synkroniseringen kontrolleres på nytt.
+  - `KI-logg.md` er ikke endret ved publiseringen: KI-bruken i økten er allerede ført, og publiseringen er dokumentert her.
+- **Lukket i `issues.md`:** «publiser Story 1.4 på GitHub (push) …».
+
+### Overlevering til ferdigstilling av Epic 1
+- **Status:** Story 1.1–1.4 er `done` og publisert. `epic-1` er `in-progress`, og `epic-1-retrospective` er `optional`.
+- **Neste steg, i rekkefølge** (ingen av dem er startet i denne økten):
+  1. Avgjør om det skal holdes en Epic 1-retrospektiv (`bmad-retrospective`, valgfri). Sett deretter `epic-1` til `done` i `sprint-status.yaml`.
+  2. Gjennomgå README i sin helhet (beslutning 9A, `deferred-work.md`): beskrivelse og skjermbilde, forutsetninger, mappeoversikt, lenker til planleggings- og prosessdokumenter, og testinstruksjoner.
+  3. Samlet leveransekontroll før innlevering:
+     - repo-innhold mot ignore- og exclude-reglene
+     - hemmelighetssøk
+     - README-test i ren klon
+     - fullstendig KI-logg
+     - avklaring av brief-addendumet (åpent punkt fra 2026-12-04)
+     - det skjulte flagget på `voyageai.pth` i prosjektets `.venv`
+- **Miljø:** bruk fortsatt `UV_PROJECT_ENVIRONMENT="$HOME/VoyageAI-story-1-1-2026-12-09_10-12-15/python-env-3.14.10"` lokalt. Ingen aktiv API-nøkkel finnes; en ny legges bare inn med `read -rs` etter `cd` til prosjektet.
+
 ### Åpne punkter
-- Push av Story 1.4 til GitHub etter brukerens godkjenning (står allerede i `issues.md` som publiseringspunktet).
 - S1, S3 og S4 er kjente svakheter i den leksikalske valideringen, utsatt i `deferred-work.md`:
   - S1: planner-setninger kan påstå utfall.
   - S3: ord som gir ukontrollert grunnlinje eller mengde er fortsatt tillatt.
   - S4: ingen diagnose ved fallback.
 - Epic 1: alle fire stories er `done`. Avgjør om det skal holdes en retrospektiv (valgfri), og sett deretter `epic-1` til `done`.
+- Full README-gjennomgang etter Epic 1 (står allerede i `issues.md`).
+- Samlet leveransekontroll før innlevering (se overleveringen over).
