@@ -128,3 +128,26 @@ Manuelle akseptansetester for Story 1.4, én om gangen etter godkjent spec, med 
 - Publisering av Story 1.4 på GitHub etter code review og brukerens godkjenning.
 - Mulig fremtidig promptforbedring mot sammenligningsord i begrunnelsessetninger (`deferred-work.md`); ikke prioritert.
 - Trekk tilbake API-nøkkelen etter emnet (står allerede i `issues.md`).
+
+## 2026-12-12 kl. 19:03 — Victoria Hofsten
+
+### Oppgave
+Fullføre M-6 (nøkkelhygiene) for Story 1.4 uten å eksponere nøkler; ingen API-kall, kodeendringer eller push.
+
+### Plan
+- Fortsatt fra overleveringsnotatet over (commit `9eab56e`, `b4d87c7`).
+- Etter to nøkkeleksponeringer i Terminal: agentens egne kontroller uten nøkkel, eksakt søk med verdier hentet fra Bash-historikken i minnet (godkjent avvik), opprydding i minnet før vinduet lukkes (godkjent).
+
+### Resultat
+- **Hendelser:** nøkkelen fra M-2–M-5 ble synlig i Terminal via en feil sammenlimt kommando (lagret i historikken; skjermbilde delt med ChatGPT til analyse); erstatningsnøkkelen ble synlig ved manuell inntasting. Begge tilbakekalt av brukeren. Ingen nøkkel i chat, filer, commits eller logger.
+- **Ugyldige første kontroller:** kjørt i hjemmemappen («not a git repository»); forkastet. Skallet er Bash, ikke zsh.
+- **Agentens kontroller uten nøkkel:** nøkkelmønster 0 treff i git-historikk, arbeidskopi (inkl. usporede), 4 løse git-objekter, diagnoseskript og Bash-historikkfiler; 1 falsk positiv i samtaleloggen (bevisst falsk teststreng, 37 tegn).
+- **Eksakt søk (godkjent avvik):** 1 distinkt nøkkel i historikken → git-historikk 0, arbeidskopi 0. Begrensning: den andre nøkkelen bare dekket av mønstersøk.
+- **Opprydding (godkjent):** nøkkelholdige oppføringer slettet fra minnet (0 igjen), vindu lukket med `exit`; `~/.bash_history` og `~/.bash_sessions/*` 0 treff; nytt vindu: `history | grep -cE …` → 0, ingen nøkkel i miljøet.
+- **M-6: bestått** med avviket og begrensningen dokumentert i specen.
+- **Commit:** `0792ba6` (spec + `KI-logg.md`). Ingen push. Kode, krav og `uv.lock` uendret.
+- **Lukket i `issues.md`:** «trekk tilbake nøkkelen etter emnet» (begge nøkler tilbakekalt).
+
+### Åpne punkter
+- M-7 (ren klon etter README, uten nøkkel), deretter `bmad-code-review` og publisering etter godkjenning (står i `issues.md`).
+- En eventuell ny nøkkel til senere live-tester legges bare inn med `read -rs` etter `cd` til prosjektet; ingen skjermbilder av Terminal med nøkkel.
