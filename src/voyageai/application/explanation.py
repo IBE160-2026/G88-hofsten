@@ -270,9 +270,13 @@ ACTION_WORDS: frozenset[str] = frozenset(
 # never allowed in M2, so a reason sentence can neither name such a matter nor
 # present a check as done; M2-only outcome words are never allowed in M3, so a
 # planner sentence cannot state that a term or matter is met. The rest is shared.
+# Change 5 (code review S2): planner and decision words are M3-only, so a
+# reason sentence cannot present VoyageAI's policy selection as the planner's
+# decision or as a decision at all; the planner makes the final decision.
 M3_ONLY_WORDS: frozenset[str] = frozenset("""
 charter-party term terms laytime demurrage emissions weather cargo contract contracts owner owners
 charterer charterers conditions availability contractual commercial operational operations terminal
+planner plan decision decisions decide decides
 """.split()) | ACTION_WORDS
 M2_ONLY_WORDS: frozenset[str] = frozenset("""
 meets meet fits fit matches match holds hold covers cover keeps keep reaches reach remains remain stays stay

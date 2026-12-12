@@ -13,7 +13,11 @@ from voyageai import EXPLANATION_PORT_KEY, create_app
 from voyageai.domain.recommendation import recommend
 from voyageai.domain.scenarios import compare_scenarios
 
-MOCK_LABEL = "Predefined mock — not a live AI explanation"
+# Offline guard (Story 1.4 code review D1): remove the live-AI key here too,
+# because tests/web/__init__.py does not run when this module is loaded alone.
+os.environ.pop("VOYAGEAI_AI_API_KEY", None)
+
+MOCK_LABEL ="Predefined mock — not a live AI explanation"
 RULE_LABEL = "Rule-based fallback — not a live AI explanation"
 
 MOCK_FILE = (Path(__file__).resolve().parents[2] / ".docs" / "planning-artifacts" / "prds"
@@ -353,6 +357,39 @@ class DefaultWiringTests(unittest.TestCase):
     def test_suite_runs_without_the_project_key(self):
         self.assertNotIn(KEY_VARIABLE, os.environ)
 
+    def test_key_guard_holds_outside_the_web_package(self):
+        """Code review D1: each web test module that builds the app removes the key itself.
+
+        ``tests/web/__init__.py`` runs only when the modules are imported as
+        that package. Loading every such module on its own (as a script or
+        with ``discover -s tests/web`` would), and discovering ``tests/web``
+        as the start directory, must also remove the key. Modules are only
+        loaded, never run: no app is built and nothing is sent.
+        """
+        web = Path(__file__).resolve().parent
+        modules = sorted(str(p) for p in web.glob("test_*.py") if "create_app(" in p.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(modules), 2)
+        code = (
+            "import importlib.util, json, os, sys, unittest\n"
+            f"key, fake = {KEY_VARIABLE!r}, {TEST_KEY!r}\n"
+            "still_set = {}\n"
+            "for index, path in enumerate(sys.argv[2:]):\n"
+            "    os.environ[key] = fake\n"
+            "    spec = importlib.util.spec_from_file_location(f'standalone_{index}', path)\n"
+            "    spec.loader.exec_module(importlib.util.module_from_spec(spec))\n"
+            "    still_set[os.path.basename(path)] = key in os.environ\n"
+            "os.environ[key] = fake\n"
+            "unittest.TestLoader().discover(sys.argv[1])\n"
+            "still_set['discover -s tests/web'] = key in os.environ\n"
+            "print(json.dumps(still_set, sort_keys=True))\n"
+        )
+        env = {k: v for k, v in os.environ.items() if k != KEY_VARIABLE}
+        result = subprocess.run([sys.executable, "-c", code, str(web), *modules],
+                                capture_output=True, text=True, env=env, check=True)
+        still_set = json.loads(result.stdout)
+        self.assertEqual(len(still_set), len(modules) + 1)
+        self.assertEqual({name for name, value in still_set.items() if value}, set())
+
     def test_no_key_builds_no_client(self):
         for extra in ({}, {KEY_VARIABLE: ""}, {KEY_VARIABLE: "   "}, {"ANTHROPIC_API_KEY": TEST_KEY}):
             with self.subTest(extra=extra), environment_without_key(**extra), \
@@ -607,6 +644,34 @@ class LiveExplanationPageTests(unittest.TestCase):
                     before = len(client.calls)
                     self.assertEqual(get(create_app(explanation_port=port), delay), get(self.plain, delay))
                     self.assertEqual(len(client.calls), before + 1)
+
+    def test_confirmed_false_sentences_render_story_1_3_page(self):
+        """AC5 / T-V4 page half (code review P1): each sentence at 720, in either field.
+
+        The sentences are read from the T-V4 unit tests (one source), loaded
+        by path so this works for every way of running the suite.
+        """
+        import importlib.util
+
+        path = Path(__file__).resolve().parents[1] / "application" / "test_explanation.py"
+        spec = importlib.util.spec_from_file_location("t_v4_sentences", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        sentences = module.CONFIRMED_FALSE_SENTENCES
+        self.assertGreaterEqual(len(sentences), 26)
+        story_1_3 = get(self.plain, 720)
+        control = get(create_app(explanation_port=DraftPort()), 720)
+        self.assertNotEqual(control, story_1_3)  # the unmodified draft is live
+        for name, sentence in sentences.items():
+            for key in ("time_tradeoff", "cost_tradeoff"):
+                def add(draft, key=key, sentence=sentence):
+                    draft[key] += f" {sentence}"
+                    return draft
+
+                port = DraftPort(add)
+                with self.subTest(name=name, key=key):
+                    self.assertEqual(get(create_app(explanation_port=port), 720), story_1_3)
+                    self.assertEqual(port.calls, [720])
 
     def test_delay_change_shows_no_stale_text(self):
         _, first = get(self.live, 720)

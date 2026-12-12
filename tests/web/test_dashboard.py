@@ -1,7 +1,12 @@
+import os
 import re
 import unittest
 
 from voyageai import create_app
+
+# Offline guard (Story 1.4 code review D1): remove the live-AI key here too,
+# because tests/web/__init__.py does not run when this module is loaded alone.
+os.environ.pop("VOYAGEAI_AI_API_KEY", None)
 
 SIMULATED_LABEL = "simulated, illustrative sample. It is not live voyage data."
 UNVALIDATED_LABEL = "planner needs have not been validated"

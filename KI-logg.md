@@ -730,3 +730,60 @@ Fullføre M-6: kontrollere at API-nøkkelen ikke finnes i git, arbeidskopien ell
 - Klonen ble slettet etterpå. KI kontrollerte at prosjektet, `uv.lock` og begge miljøene var urørt.
 - Alle manuelle akseptansetester M-1–M-7 er bestått, med de dokumenterte begrensningene for M-3 og M-6.
 - **Læring:** Testen i ren klon bekreftet at README-oppskriften fungerer uten mine lokale tilpasninger. Det var nettopp dette som var usikkert så lenge prosjektets egen `.venv` var påvirket av synkroniseringen.
+
+---
+
+### Dato: 12.12.2026 (BMAD Code Review Story 1.4)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5) med BMAD 6.12.0 `bmad-code-review`
+
+**Hva prøvde jeg å gjøre?**
+Jeg ville gjennomføre en separat, fullstendig kodegjennomgang av Story 1.4 (valgfri live AI-forklaring) før `done`. Det skulle skje uten ekte API-nøkkel, uten nye live API-kall og uten endringer i BMAD-systemfilene. Kontrollen skulle gjelde godkjent spec, akseptansekriterier, arkitektur og testdekning. Etterpå skulle de funnene jeg godkjente, rettes med test-først.
+
+**Viktige promptutdrag:**
+> «Presenter samlede funn, kategorisering, alvorlighetsgrad og anbefalte tiltak før du gjør eventuelle endringer. Ikke endre kode, krav eller status, og ikke push til GitHub uten min eksplisitte godkjenning.»
+
+> «S2: Godkjenner Change 5. Beskytt skillet mellom VoyageAIs scenariovalg, KI-forklaringen og planleggerens endelige beslutningsansvar. […] S1, S3 og S4: Dokumenter de konkrete svakhetene, konsekvensene og begrunnelsen for utsettelse i deferred-work.md. Ikke fremstille den leksikalske validatoren som en fullstendig semantisk kontroll.»
+
+**Hva foreslo KI og hva valgte jeg?**
+- **Review-området:** `6fbdcd7..9ac6801`.
+  - KI holdt logger, `KI-logg.md`, `uv.lock` og selve specen utenfor diffen som reviewerne fikk. KI kontrollerte `uv.lock` separat.
+  - Jeg godkjente avgrensningen.
+- **Fire review-lag kjørte parallelt.** Hver reviewer fikk den godkjente ekstralinjen om å kjøre Python bare i det separate miljøet.
+  - Verification Gap fant ingen testhull.
+  - Acceptance Auditor fant ingen harde brudd på akseptansekriteriene.
+- **Triage:** KI testet selv påstandene mot validatoren med et probeskript, og lastet web-testene med en falsk nøkkel uten å kjøre dem.
+  - Resultatet ble 2 beslutninger, 1 patch og 21 avviste funn.
+  - Fire av de avviste var reelle, men ble avvist etter BMAD-regelen fordi rettingen krever endring av specen. KI la dem likevel fram for meg i stedet for å la dem forsvinne.
+- **Mine beslutninger:**
+  - **D1, nøkkelvernet i web-testene kunne omgås:** `tests/web/__init__.py` kjører bare når testene lastes som pakke. Med `discover -s tests/web` og en ekte nøkkel i skallet kunne testene ha gjort betalte API-kall. Jeg valgte vern i hver web-testmodul pluss en regresjonstest. Det betyr en godkjent endring i den eksisterende `test_dashboard.py`.
+  - **D2, ekstra felt sendes til modellen:** `id`, `label` og `eligible` sendes med. Jeg godtok dette som dokumentert avvik. Alt er simulerte data, og en endring ville bare kunne bekreftes med betalte kall.
+  - **P1:** akseptansekriterium 5 skulle testes helt, også på sidenivå.
+  - **S2, Change 5:** begrunnelsessetninger kunne si at valget var planleggerens beslutning, for eksempel «The selected option is the planner decision.». Det bryter skillet mellom VoyageAIs valg og planleggerens ansvar. Ordene planner, plan, decision, decisions, decide og decides er nå bare tillatt i planner-setninger.
+  - **S1, S3 og S4 utsatt** til `deferred-work.md`:
+    - S1: planner-setninger kan fortsatt påstå utfall via nøytrale ord («the contract applies»).
+    - S3: ord som gir en ukontrollert grunnlinje eller mengde, som «planned» og «both», er fortsatt tillatt.
+    - S4: det finnes ingen diagnose når appen faller tilbake.
+    - Begrunnelse: hver ny innstramming gir flere fallbacks, og fallbacken er alltid riktig.
+
+**Hvordan sjekket jeg det?**
+- **Test-først, i det separate miljøet uten nøkkel og nett:**
+  - **D1:** testen feilet først fordi nøkkelen fortsatt var satt i alle tre tilfellene. Etter vernet: 190 OK.
+  - **P1:** testen besto med en gang, fordi atferden allerede var riktig. Med valideringen slått av feilet den 52 ganger (26 setninger × 2 felt). Testen er altså følsom. Resultat: 191 OK.
+  - **Change 5:** testene feilet først 31 ganger fordi problemsetningene ble godtatt. Etter rettelsen: 196 OK.
+- **Antall tester gikk fra 189 til 196.** Ingen eksisterende påstand er fjernet.
+- **Andre kontroller:**
+  - Den frosne delen av specen er identisk med HEAD.
+  - `uv.lock` er uendret, og prosjektets `.venv` er ikke brukt.
+  - Diffen inneholder ingen nøkkelmønstre.
+  - Systemprompten (4 797 tegn) bygges fortsatt fra validatorens konstanter, og README-estimatet stemmer.
+- **Dokumentasjon:**
+  - Specen har fått Review Findings med vedlegg over avviste funn, Change 5 med de to godkjente avvikene, og nye testrader (T-V10, T-W7, T-W8).
+  - Story 1.4 er satt til `done` i `sprint-status.yaml`, i samsvar med specen.
+
+**Læring og utfordringer**
+- Et testvern som bare virker når testene kjøres på én bestemt måte, er skjørt. Det er tryggest å legge vernet der faren oppstår, altså i modulene som bygger appen.
+- Når atferden allerede er riktig, kan en ny test ikke vise Red. En mutasjon viser da at testen faktisk fanger feilen.
+- En lukket ordliste stopper enkeltord, ikke betydning. Ord som er nøytrale hver for seg, som «planner» og «decision», kan sammen gi et utsagn som bryter et grunnprinsipp. Det kreves derfor review av setninger, ikke bare av ord.
+- Etter fire review-iterasjoner fant den uavhengige kodegjennomgangen fortsatt et viktig brudd (S2). Separate reviewere med blanke ark tilfører noe som implementeringsøkten ikke ser.
+- BMAD-regelen om å avvise funn som krever spec-endring, kan skjule viktige funn. Det var riktig at KI la dem fram for meg likevel.

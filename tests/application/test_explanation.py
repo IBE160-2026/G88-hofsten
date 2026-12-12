@@ -14,6 +14,8 @@ from voyageai.application.explanation import (
     ExplanationDraft,
     FallbackExplanation,
     VOCABULARY,
+    M2_ONLY_WORDS,
+    M3_ONLY_WORDS,
     OfferedRole,
     cost_relation,
     fallback_explanation,
@@ -716,7 +718,7 @@ class ValidateDraftVocabularyTests(unittest.TestCase):
             sentences = []
             if word not in SPEC_M2_ONLY_WORDS_CHANGE_4:  # Change 4: M2-only words only in M2
                 sentences.append(f"The planner checks the {word} terms.")
-            if word not in SPEC_M3_ONLY_WORDS_CHANGE_4:  # Change 3/4: M3-only words only in M3
+            if word not in SPEC_M3_ONLY_WORDS_CHANGE_5:  # Change 3/4/5: M3-only words only in M3
                 sentences.append(f"The selected option keeps the {word} data.")
             for sentence in sentences:
                 with self.subTest(sentence=sentence):
@@ -840,11 +842,68 @@ class ValidateDraftReviewFourRegressionTests(unittest.TestCase):
 
     def test_every_shared_word_is_accepted_in_both_sentence_types(self):
         shared = [w for w in SPEC_VOCABULARY
-                  if w not in SPEC_M2_ONLY_WORDS_CHANGE_4 and w not in SPEC_M3_ONLY_WORDS_CHANGE_4]
+                  if w not in SPEC_M2_ONLY_WORDS_CHANGE_4 and w not in SPEC_M3_ONLY_WORDS_CHANGE_5]  # Change 5
         for word in shared:
             for sentence in (f"The selected option has the {word} data.", f"The planner checks the {word} data."):
                 with self.subTest(sentence=sentence):
                     self.assertIsNotNone(self.with_sentence(sentence))
+
+
+# T-V10 (code review, Change 5): decision and planner words only in planner
+# sentences, so a reason sentence cannot present the policy selection as the
+# planner's decision or as a decision at all.
+SPEC_DECISION_WORDS_CHANGE_5 = "planner plan decision decisions decide decides".split()
+SPEC_M3_ONLY_WORDS_CHANGE_5 = SPEC_M3_ONLY_WORDS_CHANGE_4 + SPEC_DECISION_WORDS_CHANGE_5
+
+
+class ValidateDraftReviewFiveRegressionTests(unittest.TestCase):
+    """T-V10: named regressions from the Story 1.4 code review (S2), at delays 0, 360 and 720."""
+
+    DELAYS = (0, 360, 720)
+
+    def with_sentence(self, delay, sentence):
+        fallback = fallback_at(delay)
+        draft = valid_draft(fallback)
+        draft["time_tradeoff"] += f" {sentence}"
+        return validate_draft(draft, fallback)
+
+    def test_confirmed_false_sentences_are_rejected(self):
+        for name, sentence in (
+            ("S2 planner decision", "The selected option is the planner decision."),
+            ("S2 policy decision of the planner", "The selected option is the policy decision of the planner."),
+            ("S2 decides the plan", "The selected option decides the plan for the planner."),
+            ("S2 is the plan", "The selected option is the plan for the voyage."),
+        ):
+            for delay in self.DELAYS:
+                with self.subTest(name=name, delay=delay):
+                    self.assertIsNone(self.with_sentence(delay, sentence))
+
+    def test_decision_words_are_rejected_in_m2(self):
+        for word in SPEC_DECISION_WORDS_CHANGE_5:
+            for delay in self.DELAYS:
+                with self.subTest(word=word, delay=delay):
+                    self.assertIsNone(self.with_sentence(delay, f"The selected option has the {word} data."))
+
+    def test_decision_words_are_accepted_in_m3(self):
+        sentences = [f"The planner checks the {word} data." for word in SPEC_DECISION_WORDS_CHANGE_5]
+        sentences += ["The planner weighs the trade-off and decides the plan.",
+                      "The planner reviews the simulated results for the decision."]
+        for sentence in sentences:
+            for delay in self.DELAYS:
+                with self.subTest(sentence=sentence, delay=delay):
+                    self.assertIsNotNone(self.with_sentence(delay, sentence))
+
+    def test_valid_reason_sentences_are_still_accepted(self):
+        for sentence in ("The selected option has an arrival at C that depends on the berth windows at B.",
+                         "The selected option follows the policy for the simulated results."):
+            for delay in self.DELAYS:
+                with self.subTest(sentence=sentence, delay=delay):
+                    self.assertIsNotNone(self.with_sentence(delay, sentence))
+
+    def test_partition_equals_the_spec(self):
+        self.assertEqual(set(M3_ONLY_WORDS), set(SPEC_M3_ONLY_WORDS_CHANGE_5))
+        self.assertEqual(set(M2_ONLY_WORDS), set(SPEC_M2_ONLY_WORDS_CHANGE_4))
+        self.assertEqual(set(VOCABULARY), set(SPEC_VOCABULARY))  # vocabulary unchanged, only partitioned
 
 
 LIVE_LABEL = ("Live AI explanation — trade-off text by Claude (claude-sonnet-5-5); "
