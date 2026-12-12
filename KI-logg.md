@@ -787,3 +787,45 @@ Jeg ville gjennomføre en separat, fullstendig kodegjennomgang av Story 1.4 (val
 - En lukket ordliste stopper enkeltord, ikke betydning. Ord som er nøytrale hver for seg, som «planner» og «decision», kan sammen gi et utsagn som bryter et grunnprinsipp. Det kreves derfor review av setninger, ikke bare av ord.
 - Etter fire review-iterasjoner fant den uavhengige kodegjennomgangen fortsatt et viktig brudd (S2). Separate reviewere med blanke ark tilfører noe som implementeringsøkten ikke ser.
 - BMAD-regelen om å avvise funn som krever spec-endring, kan skjule viktige funn. Det var riktig at KI la dem fram for meg likevel.
+
+---
+
+### Dato: 12.12.2026 (BMAD Retrospective Epic 1)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5) med BMAD 6.12.0 `bmad-retrospective`
+
+**Hva prøvde jeg å gjøre?**
+Jeg ville gjennomføre en kort, men faglig grundig retrospektiv for Epic 1, etter at alle fire stories var ferdige og publisert. Den skulle bygge på eksisterende dokumentasjon, uten nye tekniske undersøkelser, API-kall eller kodeendringer. Den skulle også skille mellom dokumenterte hendelser, vurderinger og forslag.
+
+**Viktige promptutdrag:**
+> «Skill mellom dokumenterte hendelser, vurderinger og forslag til fremtidige forbedringer. Ikke tilskriv meg personlige refleksjoner som jeg ikke selv har uttrykt.»
+
+> «Sørg for at beskrivelsen av TDD skiller mellom faktisk dokumenterte Red–Green–Refactor-sykluser og øvrig testarbeid. Ikke generaliser streng TDD til hele prosjektet uten dokumentasjon.»
+
+**Hva foreslo KI og hva valgte jeg?**
+- **Avgrensning:** KI fulgte workflowens nødvendige steg. Den samlet evidens med workflowens skript (37 commits i `65b3c07..61fb488`) og leste specene, loggene, KI-loggen, `issues.md` og `deferred-work.md`.
+  - Den hoppet over en samlet `bmad-review` av hele epicen og en ny kjøring av appen, og skrev i retrospektiven at dette ikke ble undersøkt.
+- **Merking:** KI merket hvert punkt som dokumentert hendelse, vurdering eller forslag.
+  - Læringspunktene i KI-loggen er skrevet i jeg-form, men ble formulert med KI-hjelp. KI brukte dem derfor bare som dokumentasjon, ikke som mine refleksjoner.
+- **Konklusjon og tiltak:** KI foreslo konklusjonen `accepted-with-open-items` og åtte tiltak (A1–A8). Jeg godkjente konklusjonen med presiseringer:
+  - A1–A3 og A5 skal gjøres før innlevering.
+  - A4 (`voyageai.pth`) vurderes i leveransekontrollen, siden installasjon og oppstart allerede er bekreftet i en ren klon.
+  - A6–A8 er fremtidige prosessforbedringer, ikke krav før eksamen.
+- **Rettelser jeg ba om i KI-utkastet:**
+  - **TDD:** utkastet beskrev TDD-evidensen generelt. Specene viser at eksplisitt TDD med dokumenterte Red–Green-sykluser først ble et krav fra Story 1.3. Story 1.1 og 1.2 har tester og reviews, men ingen dokumenterte sykluser. Dette er nå skilt tydelig i retrospektiven.
+  - **Fallback-tallet:** «3 av 12» er nå beskrevet som tall fra de observerte testene, inkludert diagnosekall, og ikke som en generell feilrate.
+  - **M-6:** begrensningen i nøkkelsøket er beholdt: det eksakte søket dekket bare én av de to nøklene.
+- **Avslutning:** workflowens skript satte `epic-1-retrospective` til `done` og la inn A1–A8 som tiltak. `epic-1` ble satt til `done` med én målrettet linjeendring, fordi skriptet ikke har et flagg for det.
+
+**Hvordan sjekket jeg det?**
+- **Linjetall:** KI kontrollerte sine egne tall mot evidensfila før presentasjonen og fant to feil i utkastet. `src/` hadde −74, ikke −46, og `tests/` hadde +3 043, ikke +2 936. Begge ble rettet.
+- **`sprint-status.yaml`:**
+  - Validert med workflowens `detect-epic` og en YAML-lesing.
+  - Bare de forventede linjene er endret, og alle kommentarer er bevart.
+  - Alle fire stories, epicen og retrospektiven står som `done`.
+- **Ingen produksjonskode, avhengigheter eller BMAD-systemfiler er endret, og ingen API-kall er gjort.**
+
+**Læring og utfordringer**
+- En retrospektiv skrevet av KI kan lett generalisere: én godt dokumentert praksis (TDD i 1.3 og 1.4) ble først beskrevet som gjeldende for hele prosjektet. Kildekontroll per påstand er nødvendig.
+- Tall fra et lite antall observasjoner må presenteres med utvalget sitt, ellers leses de som generelle rater.
+- Tall KI har oppgitt fra hukommelsen eller en rask beregning bør kontrolleres mot kilden før de presenteres.

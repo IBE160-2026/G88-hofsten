@@ -29,15 +29,76 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-02-2026 15:02
-last_updated: 12-12-2026 20:13
+last_updated: 12-12-2026 20:38
 project: VoyageAI
 project_key: NOKEY
 tracking_system: file-system
 story_location: .docs/implementation-artifacts
 development_status:
-  epic-1: in-progress
+  epic-1: done
   1-1-open-sample-voyage-and-set-departure-delay: done
   1-2-compare-the-three-calculated-voyage-responses: done
   1-3-show-the-deterministic-recommendation-and-reliable-fallback: done
   1-4-get-a-live-ai-explanation-of-the-selected-response: done
-  epic-1-retrospective: optional
+  epic-1-retrospective: done
+action_items:
+  - id: "epic-1-retro-item-1-a1-full-readme-overhaul-description-and"
+    epic: 1
+    action: "A1 Full README overhaul (description and screenshot, prerequisites, folder
+      overview, links to planning and process documents, test instructions) before
+      submission"
+    owner: "Victoria Hofsten"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
+  - id: "epic-1-retro-item-2-a2-final-delivery-check-before-submissio"
+    epic: 1
+    action: "A2 Final delivery check before submission (repository content against
+      ignore and exclude rules, secret scan, README test in a clean clone, complete
+      KI-logg)"
+    owner: "Victoria Hofsten"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
+  - id: "epic-1-retro-item-3-a3-decide-before-submission-how-s1-s3-s4"
+    epic: 1
+    action: "A3 Decide before submission how S1, S3, S4 and the prompt improvement
+      are presented (accepted known limitations or a future change)"
+    owner: "Victoria Hofsten"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
+  - id: "epic-1-retro-item-4-a4-assess-the-voyageai-pth-hidden-flag-d"
+    epic: 1
+    action: "A4 Assess the voyageai.pth hidden flag during the delivery check (clean-clone
+      install and start-up already confirmed in M-7); no technical fix started now"
+    owner: "Victoria Hofsten"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
+  - id: "epic-1-retro-item-5-a5-decide-before-submission-whether-the"
+    epic: 1
+    action: "A5 Decide before submission whether the brief addendum and decision history
+      are published"
+    owner: "Victoria Hofsten"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
+  - id: "epic-1-retro-item-6-a6-future-process-improvement-record-the"
+    epic: 1
+    action: "A6 Future process improvement: record the review-agent environment requirement
+      as a project-level persistent fact via bmad-customize (not mandatory before
+      the exam)"
+    owner: "Victoria Hofsten"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
+  - id: "epic-1-retro-item-7-a7-future-process-improvement-choose-the"
+    epic: 1
+    action: "A7 Future process improvement: choose the validation strategy and acceptable
+      fallback rate before spec approval for AI-output features, and size such stories
+      smaller (not mandatory before the exam)"
+    owner: "Victoria Hofsten"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
+  - id: "epic-1-retro-item-8-a8-future-process-improvement-use-a-writ"
+    epic: 1
+    action: "A8 Future process improvement: use a written key-handling procedure for
+      every live-key session (not mandatory before the exam)"
+    owner: "Victoria Hofsten"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
