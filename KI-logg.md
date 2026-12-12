@@ -720,3 +720,13 @@ Fullføre M-6: kontrollere at API-nøkkelen ikke finnes i git, arbeidskopien ell
 - Instruksjoner må ta med arbeidsmappen (`cd` eller `git -C`) og være tilpasset det faktiske skallet. Antagelser om miljøet ga ugyldige testresultater.
 - Bash lagrer historikken når vinduet lukkes. Det ga et trygt tidspunkt for å rydde i minnet før noe ble skrevet til disk.
 - Skjermbilder av en terminal kan inneholde hemmeligheter. Tilbakekalling er riktig tiltak når en nøkkel har vært synlig.
+
+**Tillegg 12.12.2026 – M-7 (README-test i ren klon):**
+- KI foreslo å klone fra den lokale repo-kopien, fordi Story 1.4 ikke er pushet. Klonen ble lagt i hjemmemappen for å unngå at Dokumenter-synkroniseringen skjuler installasjonsfilen `voyageai.pth`.
+- Jeg kjørte selv bare README-kommandoene, uten nøkkel og uten `UV_PROJECT_ENVIRONMENT`:
+  - `uv sync --locked`: ingen feil. KI kontrollerte Python 3.14.10, 24 pakker og at `uv.lock` var identisk med prosjektets.
+  - Testene: 189/189 OK.
+  - Appen startet med debug av og viste riktig regelbasert side ved 0. Port 5055 ble brukt fordi 5000 er opptatt; README nevner dette.
+- Klonen ble slettet etterpå. KI kontrollerte at prosjektet, `uv.lock` og begge miljøene var urørt.
+- Alle manuelle akseptansetester M-1–M-7 er bestått, med de dokumenterte begrensningene for M-3 og M-6.
+- **Læring:** Testen i ren klon bekreftet at README-oppskriften fungerer uten mine lokale tilpasninger. Det var nettopp dette som var usikkert så lenge prosjektets egen `.venv` var påvirket av synkroniseringen.
