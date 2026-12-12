@@ -51,13 +51,21 @@ Kjøre `bmad-code-review` i full modus på Story 1.4 (baseline `6fbdcd7` → imp
   - `uv.lock` MD5 `16d0c679…` er uendret.
   - Prosjektets `.venv` er ikke brukt.
 - **Sikkerhetskopi:** `$HOME/VoyageAI-backups/story-1-4-before-code-review-fixes-2026-12-12-HEAD-653ebc9.tar.gz`.
-- **Git:**
-  - Rettelsene i `src/`, `tests/`, specen, `deferred-work.md` og `sprint-status.yaml` er ikke committet. De venter på brukerens endelige godkjenning.
+- **Git (oppdatert kl. 20:18 etter brukerens godkjenning):**
+  - Rettelsene er committet lokalt i `d5ffbb7`: `src/`, tre testfiler, specen, `deferred-work.md`, `sprint-status.yaml` og `KI-logg.md`. KI-loggen ligger i samme commit, fordi `CLAUDE.md` sier at den ikke skal ha egen commit.
   - Ingenting er pushet.
+- **KI-logg:** ny oppføring «BMAD Code Review Story 1.4». Den dekker review-funnene, beslutningene, test-først-prosessen, økningen fra 189 til 196 tester, de godkjente avvikene, gjenværende begrensninger og læringspunkter.
+- **Avsluttende Git-kontroll (`origin/main..HEAD`, etter `git fetch`):**
+  - 13 commits, fra `4fefc9a` til `d5ffbb7`, og 23 filer.
+  - Nøkkelmønster: 0 treff. Andre hemmelighetsmønstre: 0. Privat e-post i innholdet: 0. Hjemmemappestier: 0.
+  - Ingen sporede `.env`-filer, `.venv`, `__pycache__` eller `.pyc`.
+  - Ingen filer treffer ignore- eller exclude-reglene.
+  - Ett treff på en nøkkeltildeling: den dokumenterte ugyldige M-5-testverdien `invalid-test-key-m5-0000`, ikke en hemmelighet.
+- **Status:** Story 1.1–1.4 er `done` i både `sprint-status.yaml` og specene. `epic-1` er fortsatt `in-progress`; retrospektiv gjøres ikke i denne økten, etter brukerens beskjed.
 - **Lukket i `issues.md`:** «kjør separat `bmad-code-review` i full modus på Story 1.4».
 
 ### Åpne punkter
-- Brukerens endelige godkjenning av rettelsene, deretter commit og push av Story 1.4 (står allerede i `issues.md` som publiseringspunktet).
+- Push av Story 1.4 til GitHub etter brukerens godkjenning (står allerede i `issues.md` som publiseringspunktet).
 - S1, S3 og S4 er kjente svakheter i den leksikalske valideringen, utsatt i `deferred-work.md`:
   - S1: planner-setninger kan påstå utfall.
   - S3: ord som gir ukontrollert grunnlinje eller mengde er fortsatt tillatt.
