@@ -678,3 +678,45 @@ Gjennomføre de manuelle akseptansetestene for Story 1.4 én om gangen, med en e
 - En fallback skjuler feilårsaken med vilje, fordi specen bestemmer at feil ikke skal logges. Feilsøkingen måtte derfor gjøres utenfor appen. Gratis kontroller avslørte den første feilen (innlimt tre ganger) uten et eneste betalt kall.
 - En test som avhenger av en KI-modell er ikke deterministisk. Forsøkene må begrenses på forhånd og alle føres, også fallbackene, slik at resultatet ikke blir «prøv til det lykkes».
 - En streng validering gir trygghet, men også flere fallbacks. Om det er verdt å forbedre prompten, er en kvalitetsavveiing og ikke et kravbrudd.
+
+---
+
+### Dato: 12.12.2026 (Story 1.4 – manuell test M-6, nøkkelhygiene)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5); ChatGPT ble brukt til å tolke et skjermbilde av Terminal.
+
+**Hva prøvde jeg å gjøre?**
+Fullføre M-6: kontrollere at API-nøkkelen ikke finnes i git, arbeidskopien eller shell-historikken, og fjerne den fra terminalmiljøet.
+
+**Viktige promptutdrag:**
+> «Gjennomfør selv de sikkerhetskontrollene du kan utføre uten tilgang til en ekte API-nøkkel. Foreslå en tryggere metode for de resterende kontrollene, med minst mulig manuell håndtering av hemmeligheter.»
+
+> «Bevar alle opprinnelige krav og akseptansekriterier. Ikke marker M-6 som bestått før kravene faktisk er oppfylt.»
+
+**Hva skjedde, hva foreslo KI og hva valgte jeg?**
+- **To nøkler ble synlige i Terminal:**
+  - Den første nøkkelen, brukt i M-2–M-5, ble synlig gjennom en feilaktig sammenlimt kommando og lagret i historikken.
+  - Nøkkelen som erstattet den, ble synlig ved manuell inntasting.
+  - Jeg tilbakekalte begge i Anthropic Console. Ingen nøkkel ble limt inn i chatten, i filer eller i commits.
+- **To feil i KI-ens veiledning:**
+  - Kontrollkommandoene manglet `cd` til prosjektmappen, så de første git-kontrollene ga «not a git repository» og var ugyldige.
+  - KI gikk ut fra zsh, men terminalen bruker Bash.
+  - ChatGPT fant begge feilene ut fra skjermbildet.
+- **KI kontrollerte selv uten nøkkel:** søk etter nøkkelmønsteret i git-historikken, arbeidskopien, løse git-objekter, diagnoseskriptene, samtaleloggene og Bash-historikkfilene.
+  - Det eneste treffet var en falsk positiv: en bevisst falsk teststreng på 37 tegn fra planleggingen.
+- **Tryggere metode, som jeg godkjente:** søket etter den eksakte nøkkelverdien hentet verdiene direkte fra vinduets historikk inn i `grep`, uten at jeg måtte legge inn en nøkkel på nytt.
+  - Bare én nøkkel lå i historikken. Den andre er derfor bare dekket av søket etter nøkkelmønsteret. Begrensningen er dokumentert i specen.
+- **Opprydding, som jeg godkjente:** bare de nøkkelholdige oppføringene ble fjernet fra vinduets minne før vinduet ble lukket. Nøklene ble dermed aldri skrevet til disk, og den øvrige historikken ble bevart.
+
+**Hvordan sjekket jeg det?**
+- Den eksakte verdien ga 0 treff i git-historikken og 0 i arbeidskopien.
+- Søket etter nøkkelmønsteret ga 0 treff overalt (bortsett fra den falske positive).
+- Etter oppryddingen hadde `~/.bash_history` og `~/.bash_sessions/` 0 treff.
+- I et nytt Terminal-vindu viste `history | grep -cE …` 0 treff, og det var ingen nøkkel i miljøet.
+- M-6 er markert som bestått med det dokumenterte avviket. Ingen kode eller krav er endret.
+
+**Læring og utfordringer**
+- Manuell håndtering av hemmeligheter er det svakeste leddet. Den tryggeste kontrollen er den som ikke krever at nøkkelen tastes inn på nytt.
+- Instruksjoner må ta med arbeidsmappen (`cd` eller `git -C`) og være tilpasset det faktiske skallet. Antagelser om miljøet ga ugyldige testresultater.
+- Bash lagrer historikken når vinduet lukkes. Det ga et trygt tidspunkt for å rydde i minnet før noe ble skrevet til disk.
+- Skjermbilder av en terminal kan inneholde hemmeligheter. Tilbakekalling er riktig tiltak når en nøkkel har vært synlig.
