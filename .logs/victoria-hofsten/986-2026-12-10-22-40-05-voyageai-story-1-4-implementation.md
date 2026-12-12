@@ -129,10 +129,10 @@ Manuelle akseptansetester for Story 1.4, én om gangen etter godkjent spec, med 
 - Mulig fremtidig promptforbedring mot sammenligningsord i begrunnelsessetninger (`deferred-work.md`); ikke prioritert.
 - Trekk tilbake API-nøkkelen etter emnet (står allerede i `issues.md`).
 
-## 2026-12-12 kl. 19:03 — Victoria Hofsten
+## 2026-12-12 kl. 19:45 — Victoria Hofsten
 
 ### Oppgave
-Fullføre M-6 (nøkkelhygiene) for Story 1.4 uten å eksponere nøkler; ingen API-kall, kodeendringer eller push.
+Fullføre M-6 (nøkkelhygiene) og M-7 (README-test i ren klon) for Story 1.4 uten å eksponere nøkler; ingen API-kall, kodeendringer eller push. Avslutte med statusoversikt og overlevering til separat `bmad-code-review`.
 
 ### Plan
 - Fortsatt fra overleveringsnotatet over (commit `9eab56e`, `b4d87c7`).
@@ -145,9 +145,20 @@ Fullføre M-6 (nøkkelhygiene) for Story 1.4 uten å eksponere nøkler; ingen AP
 - **Eksakt søk (godkjent avvik):** 1 distinkt nøkkel i historikken → git-historikk 0, arbeidskopi 0. Begrensning: den andre nøkkelen bare dekket av mønstersøk.
 - **Opprydding (godkjent):** nøkkelholdige oppføringer slettet fra minnet (0 igjen), vindu lukket med `exit`; `~/.bash_history` og `~/.bash_sessions/*` 0 treff; nytt vindu: `history | grep -cE …` → 0, ingen nøkkel i miljøet.
 - **M-6: bestått** med avviket og begrensningen dokumentert i specen.
-- **Commit:** `0792ba6` (spec + `KI-logg.md`). Ingen push. Kode, krav og `uv.lock` uendret.
+- **M-7: bestått** (brukeren, manuelt, med skjermbilder). Lokal klon i `$HOME/VoyageAI-m7-clone` (utenfor Dokumenter), HEAD `a4b339a`, uten `UV_PROJECT_ENVIRONMENT` og nøkkel. Bare README-kommandoer: `uv sync --locked` uten feil (Python 3.14.10, 24 pakker, identisk `uv.lock`); 189 tester OK på 3,1 s; appen startet med debug av på port 5055 og viste regelbasert side ved 0 (Keep 10 knots). Klonen slettet; prosjekt, `uv.lock` og begge miljøer urørt.
+- **Alle manuelle akseptansetester M-1–M-7 bestått.** Begrensninger: M-3 (planner-setning ikke observert i nettleser, bare automatiske tester), M-6 (eksakt søk dekket én av to tilbakekalte nøkler).
+- **Commits:** `0792ba6` (M-6: spec + `KI-logg.md`), `9f0d57a` (M-7: spec + `KI-logg.md`). Ingen push; `main` foran `origin/main`. Kode, krav og `uv.lock` uendret.
+- **Lukket i `issues.md`:** manuelle tester M-1–M-7 (to punkter); README-kommandoer med `--locked` og portable uten `UV_PROJECT_ENVIRONMENT` (to punkter fra 2026-12-09, bekreftet av M-7).
+
+### Overlevering til separat `bmad-code-review` (ny økt)
+- **Status:** Story 1.4 implementert (`9ac6801`), manuelle tester M-1–M-7 bestått, `sprint-status.yaml` 1-4 = `review`. Ingenting pushet.
+- **Filer:** spec `.docs/implementation-artifacts/spec-1-4-get-a-live-ai-explanation-of-the-selected-response.md` (testresultater under «Manual acceptance tests»); `deferred-work.md`; kode i `src/voyageai/adapters/anthropic_explainer.py`, `src/voyageai/application/explanation.py`, `src/voyageai/__init__.py`, `src/voyageai/templates/dashboard.html`; tester i `tests/`; `README.md`.
+- **Review-område:** fra specens baseline `6fbdcd7` til implementeringscommiten `9ac6801` (etterfølgende commits er bare dokumentasjon og logger).
+- **Viktig ved oppstart:** review-agenter skal kjøre Python og tester bare med `UV_PROJECT_ENVIRONMENT="$HOME/VoyageAI-story-1-1-2026-12-09_10-12-15/python-env-3.14.10"` (godkjent avvik); ikke endre BMAD-systemfilene; ingen API-nøkkel trengs.
+- **Ta med i vurderingen:** utsatt promptforbedring og S13 i `deferred-work.md`; den skjulte `voyageai.pth` i prosjektets `.venv`.
+- **Etterpå:** eventuelle rettelser bare etter godkjenning; Story 1.4 → `done`; push til GitHub bare etter eksplisitt godkjenning.
 - **Lukket i `issues.md`:** «trekk tilbake nøkkelen etter emnet» (begge nøkler tilbakekalt).
 
 ### Åpne punkter
-- M-7 (ren klon etter README, uten nøkkel), deretter `bmad-code-review` og publisering etter godkjenning (står i `issues.md`).
+- Separat `bmad-code-review` i full modus i ny økt, deretter publisering etter godkjenning (står i `issues.md`).
 - En eventuell ny nøkkel til senere live-tester legges bare inn med `read -rs` etter `cd` til prosjektet; ingen skjermbilder av Terminal med nøkkel.
