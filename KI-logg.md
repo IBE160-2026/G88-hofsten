@@ -829,3 +829,53 @@ Jeg ville gjennomføre en kort, men faglig grundig retrospektiv for Epic 1, ette
 - En retrospektiv skrevet av KI kan lett generalisere: én godt dokumentert praksis (TDD i 1.3 og 1.4) ble først beskrevet som gjeldende for hele prosjektet. Kildekontroll per påstand er nødvendig.
 - Tall fra et lite antall observasjoner må presenteres med utvalget sitt, ellers leses de som generelle rater.
 - Tall KI har oppgitt fra hukommelsen eller en rask beregning bør kontrolleres mot kilden før de presenteres.
+
+---
+
+### Dato: 12.–13.12.2026 (README-gjennomgang etter Epic 1, beslutning 9A og tiltak A1/A3)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5) med BMAD 6.12.0 `bmad-build`; egne subagenter for implementering og for tre review-lag
+
+**Hva prøvde jeg å gjøre?**
+Jeg ville ferdigstille README etter kravene i sensorveiledningen for IBE160 (kriterium 6), slik at sensor kan installere, starte og teste appen uten kjennskap til utviklingsmiljøet mitt. Arbeidet skulle følge BMAD, kontrollere tekniske påstander mot koden og ikke endre produksjonskode, avhengigheter eller konfigurasjonsarkitekturen.
+
+**Viktige promptutdrag:**
+> «Sensorveiledningen etterspør en konfigurasjonseksempelfil, med .env.example som eksempel. Foreslå en trygg løsning som oppfyller dette uten å gi inntrykk av at appen automatisk leser .env-filer.»
+
+> «Kontroller at README beskriver faktisk implementering, og at alle dokumentlenker peker til filer som er eller skal bli tilgjengelige på GitHub.»
+
+> «Fjern ordet «ofte» fra formuleringen om reserveforklaringen, ettersom vi ikke har grunnlag for å fastslå en generell feilrate.»
+
+**Hva foreslo KI og hva valgte jeg?**
+- **Avbrudd og opprydding:** Min første prompt var ufullstendig, og jeg avbrøt økten mens KI kjørte en testklone. Etter min godkjenning slettet KI den midlertidige klonen. KI fant også en gammel Flask-server fra 10.12. som kjørte eldre kode. Den ble stoppet kontrollert med SIGINT etter min godkjenning, først prosess 79626 og deretter 79627, fordi `uv run` ikke videresendte signalet. AirPlay Receiver ble ikke berørt.
+- **Workflow:** KI valgte `bmad-build`, fordi README-gjennomgangen sto som utsatt arbeid i `deferred-work.md`. Arbeidet ble ført som en egen `chore`-spec ([spec-readme-overhaul.md](.docs/implementation-artifacts/spec-readme-overhaul.md)) uten å gjenåpne Epic 1.
+- **Gap-analyse:** KI sammenlignet gjeldende README med de ti kravene. Beskrivelse, skjermbilde, testdata og bruk, mappestruktur og dokumentlenker manglet. Forutsetninger, installasjon og tester var bare delvis dekket. Konfigurasjonen var god, men eksempelfil manglet.
+- **Funn under kildegjennomgangen:** `technology.md` i arkitekturmappen beskriver et annet nettsideprosjekt. `course-guidance/`, brief-addendumet og `reconcile-*.md` er ikke versjonert, så README kan ikke lenke til dem.
+- **Mine beslutninger (D1–D6):**
+  - `.env.example` med tom verdi og tydelig tekst om at appen aldri leser fila.
+  - Skjermbilde ved 720 minutter uten nøkkel, tatt fra gjeldende kode på port 5055.
+  - S1, S3, S4 og promptforbedringen presenteres som aksepterte, kjente begrensninger med lenke til `deferred-work.md` (avgjør A3).
+  - `technology.md` registreres som konkret åpent punkt til leveransekontrollen.
+  - Specen beholdes samlet, selv om den er over anbefalt lengde.
+  - Subagenter er tillatt, men bare med det separate Python-miljøet og uten å endre prosjektets `.venv`.
+- **Implementering:** En subagent skrev README, `.env.example` og skjermbildet ut fra specen. Før review rettet KI en formulering der agenten hadde skrevet at live-forklaringer «ofte» faller tilbake. Den ble erstattet med det retrospektivet dokumenterer (3 av 12 utkast i et lite utvalg).
+- **Review:** Tre uavhengige review-lag fant 15 funn: Verification Gap 0, Blind Hunter 12 og Edge Case Hunter 3.
+  - 9 funn ble rettet: manglende filer i mappestrukturen og lenken til refleksjonsrapporten, internettbehov første gang, merknad om Windows, forklaring av S2, hva som endres med nøkkel, og prosjektsjargong.
+  - 5 ble avvist med begrunnelse, blant annet fordi de stred mot mine beslutninger D1 og D4.
+  - 1 (lenken i `issues.md`) ble rettet i sesjonsloggen.
+  - I første oppsummering oppga KI «7 rettet». Det var antall grupper, ikke antall funn. Jeg ba om avstemming, og den står nå i specens Review Triage Log.
+- **Min avsluttende rettelse:** Jeg ba om at «ofte» også ble fjernet fra den eldre setningen om reserveforklaringen.
+
+**Hvordan sjekket jeg det?**
+- 196 automatiske tester OK i det separate miljøet, uten nøkkel. Prosjektets `.venv` er ikke endret.
+- Lenkesjekk: alle relative lenker i README peker til sporede eller nye filer som ikke er ignorert.
+- Søk i README og `.env.example`: ingen nøkkelformede verdier, lokale stier, `UV_PROJECT_ENVIRONMENT` eller lenker til uversjonerte filer.
+- Tall og atferd mot koden: forventet valgt scenario og kilde-etikett ved 0, 360 og 720 minutter, 720-tabellen, HTTP 400 for ugyldig verdi, modell-ID, tidsgrenser, kostnadsmodell og systemprompt på 4 797 tegn. Dette ble kontrollert av KI og av en review-agent med Flask-testklienten.
+- KI så gjennom skjermbildet. Det viser ingen nøkkel, lokal sti eller nettleserramme.
+- Ingen API-kall og ingen nye nøkler. Den midlertidige serveren på port 5055 ble stoppet.
+
+**Læring og utfordringer**
+- En avbrutt kommando kan ha delvise virkninger. Klonen, prosessene og Git-status måtte kontrolleres før arbeidet fortsatte.
+- KI-tekst kan gjøre små utvalg om til generelle påstander («ofte»). Det skjedde to ganger i denne økten og ble rettet mot kildene.
+- Oppsummeringer av review-funn må skille mellom antall funn og antall grupper, ellers stemmer ikke tallene.
+- Kildegjennomgangen avdekket et sporet dokument fra et annet prosjekt (`technology.md`). Det må avklares før innlevering.
