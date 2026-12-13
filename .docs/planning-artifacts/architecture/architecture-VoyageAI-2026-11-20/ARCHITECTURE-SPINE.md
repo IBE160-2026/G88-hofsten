@@ -171,3 +171,15 @@ The only V1 environment is local development and demonstration from the reposito
 - General timezone conversion and behavior beyond the approved berth-window/input envelope; not required by the current PRD oracle.
 - Reconcile the stale sentence in PRD section 0 that calls the otherwise approved PRD a draft; it does not change this spine's source authority. Also align FR-6 wording before implementation if it is intended to mean that AI, rather than the deterministic policy, selects the recommendation.
 - Product process criterion SP-1 (document AI-assisted development) is a project-record responsibility, not an application capability.
+## As-built note (added 2026-12-13, delivery check)
+
+This note records how the implementation differs from the plan above. Everything above this section is unchanged and reflects the architecture as approved on 2026-11-21; decisions listed here were taken later, during implementation, and are referenced to their sources.
+
+- **Decisions AD-1 to AD-7 hold.** One accepted exception within AD-2: the AI adapter imports `presentation.formatting` to send display values (Story 1.4 review, triaged low; Epic 1 retrospective F1).
+- **Stack as scaffolded** (Story 1.1, commit `b0c142a`, 2026-12-09): `requires-python = ">=3.14,<3.15"`; `.python-version` is `3.14` (not the proposed `3.14.10`; the interpreter used is CPython 3.14.10); Flask 3.1.3; build backend `uv_build>=0.13.8,<0.14`. uv 0.13.8 was used, not the recommended 0.13.9.
+- **Deferred provider choice, resolved in Story 1.4** (spec 1.4, "Technology and design decisions" 1–4, user, 2026-12-10; commit `9ac6801`): Anthropic Claude `claude-sonnet-5-5` at effort `low`; official SDK pinned as `anthropic==2.19.0` (a second runtime dependency, not in the Stack table above); timeouts per phase, connect 3 s and read/write/pool 10 s, not a total limit; `max_retries=0`; `MAX_TOKENS = 4000`. Change 2 fixed the base URL to `https://api.anthropic.com`, and Change 3 added `trust_env=False` (proxy settings from the environment are ignored).
+- **AD-6 enforcement:** a live draft is accepted only through fixed sentence templates, a closed vocabulary and relation checks (spec 1.4 decision 7, Change 2; later narrowed by Changes 3–5). Known limits S1, S3 and S4 are accepted and listed in `deferred-work.md`.
+- **Structural seed:** the Jinja template lives in `src/voyageai/templates/` (the Flask package default), not under `presentation/`; `presentation/` holds `routes.py` and `formatting.py` (commit `b0c142a`). There are no static assets.
+- **Run command:** the README uses `uv run --locked flask --app voyageai:create_app run …` instead of `uv run --python 3.14 …` (decision 9A; confirmed in a clean clone, M-7, and in the delivery check on 2026-12-13).
+- **Configuration:** still no dotenv loading. `.env.example` (commit `f720e6f`) only documents the variable name; the application never reads it.
+- **Deferred PRD item:** the PRD §0 status sentence and FR-6 wording were reconciled on 2026-11-22 (`.logs/victoria-hofsten/issues.md`).

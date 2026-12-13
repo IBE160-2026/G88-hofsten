@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-02-2026 15:02
-last_updated: 12-12-2026 20:38
+last_updated: 12-13-2026 16:18
 project: VoyageAI
 project_key: NOKEY
 tracking_system: file-system
@@ -48,7 +48,7 @@ action_items:
       overview, links to planning and process documents, test instructions) before
       submission"
     owner: "Victoria Hofsten"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
   - id: "epic-1-retro-item-2-a2-final-delivery-check-before-submissio"
     epic: 1
@@ -56,28 +56,28 @@ action_items:
       ignore and exclude rules, secret scan, README test in a clean clone, complete
       KI-logg)"
     owner: "Victoria Hofsten"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
   - id: "epic-1-retro-item-3-a3-decide-before-submission-how-s1-s3-s4"
     epic: 1
     action: "A3 Decide before submission how S1, S3, S4 and the prompt improvement
       are presented (accepted known limitations or a future change)"
     owner: "Victoria Hofsten"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
   - id: "epic-1-retro-item-4-a4-assess-the-voyageai-pth-hidden-flag-d"
     epic: 1
     action: "A4 Assess the voyageai.pth hidden flag during the delivery check (clean-clone
       install and start-up already confirmed in M-7); no technical fix started now"
     owner: "Victoria Hofsten"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
   - id: "epic-1-retro-item-5-a5-decide-before-submission-whether-the"
     epic: 1
     action: "A5 Decide before submission whether the brief addendum and decision history
       are published"
     owner: "Victoria Hofsten"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-12.md"
   - id: "epic-1-retro-item-6-a6-future-process-improvement-record-the"
     epic: 1

@@ -190,6 +190,8 @@ Valideringen av live KI-tekst er leksikalsk og strukturell, ikke en fullstendig 
 
 I alle tilfellene er valgt scenario og alle tall beregnet av appen, og reserveforklaringen er alltid korrekt. S2 (KI-teksten kunne tilskrive valget av scenario til planleggeren) ble rettet i code review av Story 1.4 (Change 5).
 
+**Små skjermer:** Ved svært smal skjerm (testet ved 375 px bredde) er sammenligningstabellen med sju kolonner bredere enn skjermen. Kolonnene for modellert drivstoff og simulert kostnad vises da bare hvis man ruller siden sidelengs. Tekst, skjema og de andre tabellene tilpasser seg bredden, og ved 768 px og bredere vises hele tabellen. Dette er akseptert som en kjent begrensning.
+
 ## Mappestruktur
 
 ```text
@@ -211,11 +213,11 @@ I alle tilfellene er valgt scenario og alle tall beregnet av appen, og reservefo
 ├── tests/                     # domain/, application/, adapters/, web/
 ├── product-brief.md           # produktbrief
 ├── tilbakemelding-product-brief.md  # tilbakemelding på produktbriefen
-├── reflection-report.md       # refleksjonsrapport (arbeidsdokument under utvikling)
+├── reflection-report.md       # arbeidsdokument; endelig rapport leveres i WISEflow
 ├── KI-logg.md                 # logg over KI-bruk i prosjektet
 ├── .docs/
-│   ├── planning-artifacts/    # PRD, arkitektur, epics
-│   ├── implementation-artifacts/  # story-spesifikasjoner, sprint-status, retrospektiv
+│   ├── planning-artifacts/    # brief-addendum, PRD, arkitektur, epics
+│   ├── implementation-artifacts/  # story-spesifikasjoner, sprint-status, retrospektiv, leveransekontroll
 │   └── images/                # skjermbilde til README
 ├── .logs/victoria-hofsten/    # sesjonslogger og åpne punkter
 └── .claude/skills/sesjonslogg/  # skill (instruksjoner) for sesjonslogging
@@ -227,9 +229,10 @@ I alle tilfellene er valgt scenario og alle tall beregnet av appen, og reservefo
 
 **Planlegging:**
 
-- [Product Brief](product-brief.md) og [tilbakemelding på Product Brief](tilbakemelding-product-brief.md)
+- [Product Brief](product-brief.md), [addendum med markedsresearch og kilder](.docs/planning-artifacts/briefs/brief-VoyageAI-2026-09-27/addendum.md) og [tilbakemelding på Product Brief](tilbakemelding-product-brief.md)
 - [PRD](.docs/planning-artifacts/prds/prd-VoyageAI-2026-11-18/prd.md), [godkjent 12-timers mock](.docs/planning-artifacts/prds/prd-VoyageAI-2026-11-18/mock-12-hour.md) og [valideringsrapport](.docs/planning-artifacts/prds/prd-VoyageAI-2026-11-18/validation-report.md)
-- [Arkitektur (ARCHITECTURE-SPINE)](.docs/planning-artifacts/architecture/architecture-VoyageAI-2026-11-20/ARCHITECTURE-SPINE.md) og [arkitekturgjennomganger](.docs/planning-artifacts/architecture/architecture-VoyageAI-2026-11-20/reviews/)
+- [Arkitektur (ARCHITECTURE-SPINE)](.docs/planning-artifacts/architecture/architecture-VoyageAI-2026-11-20/ARCHITECTURE-SPINE.md) og [arkitekturgjennomganger](.docs/planning-artifacts/architecture/architecture-VoyageAI-2026-11-20/reviews/). Nederst i arkitekturdokumentet står en datert merknad (2026-12-13) om avvik mellom planen og faktisk implementering.
+- [Teknologioversikt fra faglærer](.docs/planning-artifacts/architecture/technology.md): referansemateriale som faglærer la inn i commit `d5341e7` (2026-11-12). Den beskriver et annet system og er ikke VoyageAIs egen arkitekturbeskrivelse.
 - [Epics og stories](.docs/planning-artifacts/epics.md)
 - [Kostnadsmodell](.docs/implementation-artifacts/spec-voyageai-cost-model.md)
 
@@ -239,9 +242,10 @@ I alle tilfellene er valgt scenario og alle tall beregnet av appen, og reservefo
 - Story-spesifikasjoner: [1.1](.docs/implementation-artifacts/spec-1-1-open-sample-voyage-and-set-departure-delay.md), [1.2](.docs/implementation-artifacts/spec-1-2-compare-the-three-calculated-voyage-responses.md), [1.3](.docs/implementation-artifacts/spec-1-3-show-the-deterministic-recommendation-and-reliable-fallback.md), [1.4](.docs/implementation-artifacts/spec-1-4-get-a-live-ai-explanation-of-the-selected-response.md)
 - [Utsatt arbeid og kjente begrensninger](.docs/implementation-artifacts/deferred-work.md)
 - [Epic 1-retrospektiv](.docs/implementation-artifacts/epic-1-retro-2026-12-12.md)
+- [Leveransekontroll før innlevering](.docs/implementation-artifacts/delivery-check-2026-12-13.md)
 
 **Prosess og KI-bruk:**
 
 - [KI-logg](KI-logg.md)
 - [Sesjonslogger](.logs/victoria-hofsten/) og [åpne punkter](.logs/victoria-hofsten/issues.md)
-- [Refleksjonsrapport](reflection-report.md) (arbeidsdokument, under utvikling)
+- [Refleksjonsrapport](reflection-report.md) (arbeidsdokument i repoet). Den endelige refleksjonsrapporten leveres som Markdown i WISEflow, etter faglærerens innleveringsinstrukser.

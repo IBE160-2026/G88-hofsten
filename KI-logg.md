@@ -119,6 +119,7 @@ Brukeren godkjente også skillet mellom produktkrav og IBE160-prosessmål, API-f
 - **Beregninger:** KI kontrollerte ETA og venting ved 0, 6 og 12 timer. For det ekstra 6-timerstilfellet ble drivstoff og kostnader utledet fra [kostnadsmodellens formler](.docs/implementation-artifacts/spec-voyageai-cost-model.md): Keep 10 knots = 45.500 t / USD 27,300.00; Increase to 12.5 knots = 61.875 t / USD 37,125.00; Reduce to 100/11 knots on A–B = 40.043388 t / USD 24,026.03. Den godkjente [12-timersfasiten i PRD-en](.docs/planning-artifacts/prds/prd-VoyageAI-2026-11-18/prd.md) og kostnadsspesifikasjonen ble ikke endret. Dette var dokument-/beregningskontroll, ikke kjøring av implementasjonstester.
 - **Krav og sporbarhet:** Kontrollerte FR-6/FR-7 mot samme prioriteringsregel, fallback mot gjeldende beregnede resultater, IBE160 SP-1 mot Product Brief-kriterium 4, og endelig V1-scope mot memlog og sensorveiledning.
 - **Grunnlag for refleksjon:** Kontrollerte at oppføringen dekker promptutdrag, KI-forslag, egne beslutninger og kvalitetssikring som etterspurt i [refleksjonsrapportmalen](course-guidance/reflection-report-template.md), og at prosessporbarhet/testing er knyttet til [sensorveiledningen for del 1](course-guidance/Sensorveiledning%20IBE160%20-%20Del%201%20applikasjon%20og%20prosess.pdf). Den detaljerte øktshistorikken finnes i [sesjonsloggen](.logs/victoria-hofsten/997-2026-11-18-14-10-voyageai-prd.md).
+  - **Merknad (tilføyd 13.12.2026):** Kursmateriellet det lenkes til her (refleksjonsrapportmalen og sensorveiledningen i `course-guidance/`), oppbevares lokalt og er ikke versjonert i GitHub-repoet. Lenkene virker derfor bare i den lokale arbeidskopien. Oppføringen over er ellers uendret.
 - **Publisering:** Kjørte `git diff --check`, kontrollerte lenker, undersøkte utvalgte filer for vanlige hemmelighetsmønstre, bekreftet at Product Brief, addendum og kostnadsmodell ikke var med, og kontrollerte at commit `49eaf9b7ea3499d5466bf8fde28c8d2b9221c2a5` ble pushet til `origin/main`.
 
 KI-loggen ble ikke inkludert i PRD-commiten eller pushet. Denne 19.11-oppføringen er lagt til lokalt etterpå; den venter fortsatt på separat godkjenning før eventuell publisering.
@@ -879,3 +880,52 @@ Jeg ville ferdigstille README etter kravene i sensorveiledningen for IBE160 (kri
 - KI-tekst kan gjøre små utvalg om til generelle påstander («ofte»). Det skjedde to ganger i denne økten og ble rettet mot kildene.
 - Oppsummeringer av review-funn må skille mellom antall funn og antall grupper, ellers stemmer ikke tallene.
 - Kildegjennomgangen avdekket et sporet dokument fra et annet prosjekt (`technology.md`). Det må avklares før innlevering.
+
+---
+
+### Dato: 13.12.2026 (samlet leveransekontroll før innlevering, A2)
+
+**KI-verktøy:** Claude Code (Claude Opus 5.5). Ingen BMAD-workflow, fordi det ikke finnes noen for avsluttende leveransekontroll.
+
+**Hva prøvde jeg å gjøre?**
+Jeg ville kontrollere hele leveransen mot sensorveiledningens fremgangsmåte og alle sju kriteriene før innlevering, og avklare A2, A4, A5 og `technology.md`. Det skulle ikke gjøres nye API-kall, produksjonskodeendringer eller endringer i prosjektets `.venv`.
+
+**Viktige promptutdrag:**
+> «Ikke kompenser for mangler ved å bruke kunnskap fra det lokale utviklingsmiljøet uten å dokumentere dette som et avvik.»
+
+> «Presenter en transparent og faglig begrunnet løsning. Ikke bare skjul dokumentet ved å fjerne lenker, og ikke omskriv historikken.»
+
+> «Behold den opprinnelige arkitekturplanen og beslutningshistorikken. Ikke omskriv dokumentet slik at det fremstår som om alle senere beslutninger var tatt på forhånd.»
+
+**Hva foreslo KI og hva valgte jeg?**
+- **Metode:** KI fant ingen BMAD-workflow for leveransekontroll og foreslo en manuell kontroll etter sensorveiledningens steg 1–9. Jeg godkjente det. PR-er og issues på GitHub ble ikke sjekket fordi `gh` mangler, og jeg bestemte at den ikke skulle installeres.
+- **Ren klon:** KI klonet fra GitHub til en midlertidig mappe med `env -i`, uten nøkler og uten `UV_PROJECT_ENVIRONMENT`, og med tom uv-cache og egen Python-mappe. README-kommandoene fungerte ordrett, og klon, installasjon og 196 tester tok 16 sekunder.
+- **Funn som KI la fram, og mine beslutninger:**
+  - **`technology.md`:** I README-økten hadde KI omtalt fila som «et annet nettsideprosjekt». Git-historikken viste at faglærer la den inn som referansemateriale i commit `d5341e7`. Jeg bestemte at fila skal stå urørt, at README skal forklare opphavet, og at omtalen i `issues.md` skal presiseres.
+  - **Brief-addendumet:** Bård hadde bedt om at det ble lagt i repoet, men det var ekskludert lokalt, og lenken fra `product-brief.md` var brutt. Jeg godkjente publisering av `addendum.md` etter innholdskontroll. `.memlog.md` og `reconcile-*.md` holdes fortsatt utenfor.
+  - **Arkitekturspinen:** Den var ikke oppdatert etter implementeringen. Jeg godkjente en datert as-built-merknad med henvisning til specs og commits, uten å endre den opprinnelige planen. KI skrev først at Change 3 innførte fast base-URL. Kontroll mot spec 1.4 viste at det var Change 2, og det ble rettet.
+  - **Mobilvisning:** Ved 375 px går sammenligningstabellen ut over skjermen. KI oppdaget at headless Chrome har en minimumsbredde og kontrollerte derfor med en iframe på nøyaktig 375 px. Jeg aksepterte funnet som kjent begrensning, uten CSS-endring.
+  - **Refleksjonsrapporten:** Jeg ba om en merknad i README om at den leveres i WISEflow. Informasjonen kommer fra faglærerens instrukser, som jeg ga videre.
+  - **A4:** Jeg lukket punktet som et lokalt miljøproblem. I den rene klonen er `voyageai.pth` ikke skjult.
+- **Uoverensstemmelse KI fant:** Tiltakene A1 og A3 var lukket i `issues.md`, men sto fortsatt som `open` i `sprint-status.yaml`. Statusene ble oppdatert med BMAD-retrospektivskriptet.
+- **KIs egen kvalitetskontroll:** I første rapport skrev KI at tabellen fungerte ved 768 px før skjermbildet var sett på. Skjermbildet ble sjekket før påstanden ble skrevet inn i dokumentasjonen.
+
+**Hvordan sjekket jeg det?**
+- Ren klon fra GitHub, med installasjon, oppstart og tester etter README.
+- Kjerneflyt, ugyldig input og gjentatte endringer ble testet mot appen på port 5055. Serveren ble stoppet etterpå.
+- Søk etter hemmeligheter og uønskede filer i hele Git-historikken.
+- Skjermbilder ved 375, 768 og 1280 px ble kontrollert visuelt.
+- Etter dokumentasjonsendringene: regresjonstest, lenkesjekk og sikkerhetskontroll (se sesjonsloggen og [leveransekontrollen](.docs/implementation-artifacts/delivery-check-2026-12-13.md)).
+- **Avsluttende beslutninger:**
+  - Jeg valgte en datert merknad ved KI-loggoppføringen fra 19.11. om at kursmateriellet i `course-guidance/` bare finnes lokalt, framfor å endre selve oppføringen.
+  - Før publisering ba jeg om en egen kontroll av kursmateriell og opphavsrett. KI fant:
+    - `course-guidance/` har aldri vært versjonert.
+    - Ingen av 18 særpregede formuleringer fra sensorveiledningen og malen finnes i versjonerte filer. Omtalen i dokumentene er vanlige henvisninger og kortfattede sammendrag.
+    - `technology.md` er byte-identisk med faglærerens commit `d5341e7`.
+    - `addendum.md` er et omformulert sammendrag med kildelenker, uten sitater.
+  - Usikkerhet: ordlyden i addendumet er ikke sammenlignet med kildene, og kontrollen er ingen juridisk vurdering.
+
+**Læring og utfordringer**
+- Et dokument kan se feilplassert ut, men ha et legitimt opphav. Git-historikken (forfatter og commit-melding) avklarte det, og en forklaring er mer etterprøvbar enn å fjerne eller skjule fila.
+- Statusen for samme tiltak var ført flere steder (`issues.md` og `sprint-status.yaml`), og de to hadde kommet ut av takt.
+- Testverktøy kan gi misvisende resultater (Chromes minimumsbredde). Funn bør bekreftes med en uavhengig metode før de rapporteres.
