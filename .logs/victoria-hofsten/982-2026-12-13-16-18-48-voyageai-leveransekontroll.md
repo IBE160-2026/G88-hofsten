@@ -71,6 +71,18 @@ Samlet leveransekontroll før innlevering (tiltak A2 fra Epic 1-retrospektivet):
   - `technology.md` ble lagt inn av faglærer Bård Pettersen (`d5341e7`, himolde.no-adresse) og er byte-identisk med originalen. Faglærer la også selv inn `tilbakemelding-product-brief.md` (`35e6f7c`) og `sesjonslogg`-skillen (`b7c9a89`, `d02bc52`).
   - `addendum.md` er et KI-assistert sammendrag av nettsøk: korte, omformulerte beskrivelser med kildelenker, uten sitater eller lengre utdrag. Usikkerhet: ordlyden er ikke sammenlignet med kildene, fordi det ikke ble gjort nettoppslag. Påstandene om produktene er ikke verifisert, og dokumentet sier selv at kildene må sjekkes før de siteres.
   - Ingen andre kursdokumenter er med i leveransen.
+- **Publisering (kl. 16:34, godkjent av brukeren):**
+  - Kontroll før push:
+    - `origin/main` sto på `8e827ed`.
+    - `0025803` og `9a24dd8` inneholdt bare de 8 godkjente filene.
+    - 0 nøkkelmønstre, 0 privat e-post og 0 hjemmestier.
+    - Ikke med: kursmateriell, `.memlog.md`, `reconcile-*.md`, `.env`, `.venv` og `.DS_Store`.
+    - Kode, tester, avhengigheter og prosjektets `.venv` var uendret.
+    - Bare de fire aksepterte, dokumenterte punktene sto åpne i `issues.md`.
+  - `git push origin main`: `8e827ed..9a24dd8`.
+  - Etter `git fetch` hadde lokal `main`, `origin/main` og GitHub (`git ls-remote`) samme HEAD, `9a24dd8131ac23c33172e3368a53bec3bca0c984`. Arbeidskopien var ren.
+  - Denne loggoppdateringen committes og pushes etterpå. Det ble ikke opprettet noen innleveringstag; faglærer oppretter den ved fristen.
+  - `KI-logg.md` er ikke endret ved publiseringen, fordi KI-bruken allerede er ført.
 
 ### Åpne punkter
 - Ikke krav før innlevering, og står fortsatt åpne:
