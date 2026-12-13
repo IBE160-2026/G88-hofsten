@@ -38,7 +38,12 @@ Full README-gjennomgang etter beslutning 9A og tiltak A1 og A3 fra Epic 1-retros
   - Lukket: A1 (full README-gjennomgang), A3 (S1/S3/S4 og presentasjon av promptforbedringen).
   - Nytt åpent punkt: `technology.md`.
   - Fortsatt åpne: A2 (samlet leveransekontroll), A4 (`voyageai.pth`) og A5 (brief-addendum).
-- Ingen push.
+- **Publisering (kl. 15:02, godkjent av brukeren):**
+  - Kontroll før push: `origin/main` sto på `c634723`. `f720e6f` og `b9bf766` inneholdt bare de sju tilsiktede filene. 0 nøkkelmønstre, 0 privat e-post, 0 hjemmemappestier, ingen ignorerte filer og ingen `.env` utenom den tomme `.env.example`.
+  - `git push origin main`: `c634723..b9bf766`.
+  - Etter `git fetch` hadde lokal `main`, `origin/main` og GitHub (`git ls-remote`) samme HEAD, `b9bf766c80c0628025828e2113464d542d38675d`. Arbeidskopien var ren.
+  - Denne loggoppdateringen committes og pushes etterpå.
+  - `KI-logg.md` er ikke endret ved publiseringen, fordi KI-bruken allerede er ført.
 
 ### Åpne punkter
 - `.docs/planning-artifacts/architecture/technology.md` beskriver et annet nettsideprosjekt. Undersøkes og avgjøres i leveransekontrollen før innlevering (D4).
